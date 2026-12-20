@@ -1,12 +1,12 @@
 {
   "train": {
-    "breakeven_bps": 375.5221093679378,
+    "breakeven_bps": 375.5221093679387,
     "note": "",
-    "gap_at_0": 0.33107615300392035
+    "gap_at_0": 0.3310761530039197
   },
   "test": {
     "breakeven_bps": null,
     "note": "strategy loses to the best baseline even at zero cost",
-    "gap_at_0": -0.384805113478626
+    "gap_at_0": -0.3848051134786259
   }
 }
