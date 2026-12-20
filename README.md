@@ -14,7 +14,7 @@ cd quantcu-allocation
 # ต้องใช้ Python 3.12 ขึ้นไป (numpy 2.5 ไม่รองรับ 3.11); ทดสอบแล้วบน 3.12 และ 3.13
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q          # unit tests (11 tests, ~10 s)
+python -m pytest -q          # unit tests (12 tests, ~10 s)
 python run_all.py            # uses cached data/prices_daily.csv, ~1 minute (runs configurations in parallel)
 python run_all.py --refresh  # re-download everything from Yahoo Finance (numbers may move: Yahoo revises adjusted history)
 # ถ้าเพิ่ม ticker ใหม่ใน config.py โปรแกรมจะดาวน์โหลดเฉพาะตัวใหม่ ราคาเดิมไม่เปลี่ยน
@@ -33,7 +33,9 @@ python run_all.py --refresh  # re-download everything from Yahoo Finance (number
 | `src/backtest.py` | walk-forward รายเดือน, turnover และต้นทุน, baseline, kill rule |
 | `src/metrics.py` | Sharpe, drawdown, VaR/ES 95%, ผลรายปี, tracking error, Deflated Sharpe Ratio |
 | `src/pipeline.py` | ขั้นตอน train → เลือก → test → checks |
+| `src/posthoc.py` | วิเคราะห์หลังเห็นผล test (correlation หุ้น–พันธบัตร, bootstrap CI ของผลต่าง Sharpe) เพื่ออธิบายผลเท่านั้น ไม่ใช้เลือกกลยุทธ์ → `results/posthoc*.{json,csv}` |
 | `src/report.py` | รูปใน `figures/` และ `results/summary.md` |
+| `scripts/check_reproduce.py` | ตรวจว่าการรัน `run_all.py` ใหม่ได้ตัวเลขตรงกับไฟล์ใน `results/` ที่ commit ไว้ (CI รันทุก push) |
 | `tests/` | unit tests รวมถึงการทดสอบว่าน้ำหนักไม่เห็นข้อมูลอนาคต |
 
 ## การออกแบบ (สรุป)
@@ -70,7 +72,7 @@ python run_all.py --refresh  # re-download everything from Yahoo Finance (number
 ## หมายเหตุสำหรับเขียนรายงาน (สิ่งที่โค้ดแก้ให้ไม่ได้)
 
 1. **ตัวอย่างในโจทย์มีผลต่อการออกแบบ:** ตัวอย่างหน้า 9–12 ใช้ ETF แทบชุดเดียวกันและแสดงผลช่วง 2020–2026 แล้ว (น้ำหนักกระจุกที่พันธบัตร, ปี 2022 แย่) การเลือก ETF, เพดาน 35% และช่วงวิกฤตปี 2022 จึงทำหลังเคยเห็นข้อมูลช่วง test ทางอ้อม ต้องเปิดเผยในรายงาน
-2. **ช่วง test ถูกคำนวณหลายครั้ง:** 3 ครั้งระหว่างพัฒนา (ครั้งแรกใช้ min variance solver ที่ยังแม่นไม่พอ) และหลังจากนั้นรันซ้ำเพื่อแก้การรายงานเท่านั้น (benchmark ไทยเป็น USD, ตารางเพิ่ม, กราฟภาษาไทย) แบบที่เลือก, limit, kill rule และวันแบ่งไม่เคยเปลี่ยน (ตรวจด้วย hash ใน `test_run_log.json`)
+2. **ช่วง test ถูกคำนวณหลายครั้ง:** 3 ครั้งระหว่างพัฒนา (ครั้งแรกใช้ min variance solver ที่ยังแม่นไม่พอ) และหลังจากนั้นรันซ้ำเพื่อแก้การรายงานเท่านั้น (benchmark ไทยเป็น USD, ตารางเพิ่ม, กราฟภาษาไทย) ครั้งที่ 4 หลังเปลี่ยน eigenvalue และ linear solve เป็นแบบเขียนเอง (ผลต่าง < 10⁻¹⁵) แบบที่เลือก, limit, kill rule และวันแบ่งไม่เคยเปลี่ยน (ตรวจด้วย hash ใน `test_run_log.json`)
 3. **ต้องรันบนเครื่องตัวเองก่อนส่ง:** clone repo แล้วรันตามขั้นตอนข้างบน ตรวจว่า `results/summary.md` ตรงกัน
 4. **Limit รายเดือนไม่มีการสั่งการ:** ต้องเขียนในรายงานว่าเมื่อทะลุ limit จะทำอะไร (ปัจจุบัน: นับและรายงาน, การหยุดใช้ kill rule)
 5. **ข้อมูลอ้างอิงไฟล์วันที่ 20 ธ.ค. 2026:** `data/prices_daily.csv` ดาวน์โหลด 2026-12-20 (ดู `data/download_log.json`) ถ้ารัน `--refresh` ตัวเลขอาจขยับเพราะ Yahoo แก้ข้อมูลย้อนหลัง ให้รายงานตามไฟล์ที่ commit ไว้
