@@ -1,5 +1,38 @@
 # QuantCU Bootcamp 2026 – Final Project, Theme A Allocation
 
+## Summary
+
+**Question.** For a pension fund (long-only, fully invested, loses at most 25% in a calendar year), do optimised portfolios on 8 ETFs beat simple baselines on Sharpe ratio after trading costs? The optimised portfolios are minimum variance, risk parity and max Sharpe. The ETFs are SPY, EFA, EEM, IEF, TLT, LQD, GLD and VNQ. The baselines are equal weight, 60/40 (SPY/AGG) and a Thai benchmark (TDEX.BK in USD).
+
+**Method.** We run a walk-forward backtest with monthly rebalancing and a 10 bps cost on turnover. We try 6 configurations: 3 methods × 2 estimation windows (36 and 60 months). We pick one on the train period (2010–2019), then test it on 2020 to Nov 2026.
+
+**Result.** The model picked on the train period is minimum variance with a 36-month window (train Sharpe 1.55). It **did not beat the baselines** in the test period:
+
+- Its test Sharpe was 0.16, against 0.55 for 60/40 and 0.29 for equal weight. It returned 4.0% a year.
+- Its maximum drawdown was −22.9%, in October 2022.
+- It lost to 60/40 even with zero trading costs.
+
+The cause: about 72% of the portfolio was in bonds. The stock–bond correlation turned from −0.45 in the train period to +0.29 in the test period, so bonds stopped hedging stocks in 2022.
+
+The repository also checks the backtest's honesty:
+- self-written optimisers compared with numpy and scipy,
+- a look-ahead test,
+- the Deflated Sharpe Ratio, costs at 2× and the breakeven cost,
+- risk limits and a kill rule set on train data before the test,
+- a lock that stops the selection from changing after the test.
+
+**สรุปภาษาไทย:** พอร์ต minimum variance ที่เลือกจากช่วง train แพ้พอร์ต 60/40 ในช่วง test (Sharpe 0.16 เทียบกับ 0.55) เพราะถือพันธบัตรมากในช่วงดอกเบี้ยขึ้นปี 2022 รายละเอียดอยู่ในรายงาน [`report/report_draft.pdf`](report/report_draft.pdf)
+
+**Run it** (Python 3.12 or later):
+
+```bash
+git clone https://github.com/painatcha/quantcu-allocation.git && cd quantcu-allocation
+pip install -r requirements.txt
+python run_all.py        # about 1 minute; writes results/ and figures/
+```
+
+---
+
 **คำถามวิจัย:** พอร์ตที่หาน้ำหนักด้วย optimization (minimum variance, risk parity, max Sharpe) บน ETF 8 ตัว
 ได้ Sharpe ratio หลังหักต้นทุนสูงกว่า baseline (equal weight, 60/40, benchmark ไทย) หรือไม่
 ภายใต้เงื่อนไขกองทุนเกษียณ: long-only, น้ำหนักรวม 100%, ขาดทุนไม่เกิน 25% ต่อปีปฏิทิน
