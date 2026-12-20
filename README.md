@@ -21,7 +21,7 @@ The repository also checks the backtest's honesty:
 - risk limits and a kill rule set on train data before the test,
 - a lock that stops the selection from changing after the test.
 
-**สรุปภาษาไทย:** พอร์ต minimum variance ที่เลือกจากช่วง train แพ้พอร์ต 60/40 ในช่วง test (Sharpe 0.16 เทียบกับ 0.55) เพราะถือพันธบัตรมากในช่วงดอกเบี้ยขึ้นปี 2022 รายละเอียดอยู่ในรายงาน [`report/report_draft.pdf`](report/report_draft.pdf)
+**สรุปภาษาไทย:** พอร์ต minimum variance ที่เลือกจากช่วง train แพ้พอร์ต 60/40 ในช่วง test (Sharpe 0.16 เทียบกับ 0.55) เพราะถือพันธบัตรมากในช่วงดอกเบี้ยขึ้นปี 2022 รายละเอียดอยู่ในรายงาน [`report/report.pdf`](report/report.pdf)
 
 **Run it** (Python 3.12 or later):
 
@@ -101,15 +101,6 @@ python run_all.py --refresh  # re-download everything from Yahoo Finance (number
 | Risk contribution | w_i(Σw)_i / w'Σw โดย Σ คือ covariance ที่ใช้ตัดสินน้ำหนักเดือนนั้น |
 | Tracking error | SD ของ (ผลพอร์ต − ผล baseline) รายเดือน × √12; baseline ที่ดีที่สุด = Sharpe สูงสุดในช่วงเดียวกัน |
 | ล็อก selection | `results/test_run_log.json` เก็บ hash ของ selection; ถ้า selection เปลี่ยน โปรแกรมจะหยุดไม่ยอมรันช่วง test |
-
-## หมายเหตุสำหรับเขียนรายงาน (สิ่งที่โค้ดแก้ให้ไม่ได้)
-
-1. **ตัวอย่างในโจทย์มีผลต่อการออกแบบ:** ตัวอย่างหน้า 9–12 ใช้ ETF แทบชุดเดียวกันและแสดงผลช่วง 2020–2026 แล้ว (น้ำหนักกระจุกที่พันธบัตร, ปี 2022 แย่) การเลือก ETF, เพดาน 35% และช่วงวิกฤตปี 2022 จึงทำหลังเคยเห็นข้อมูลช่วง test ทางอ้อม ต้องเปิดเผยในรายงาน
-2. **ช่วง test ถูกคำนวณหลายครั้ง:** 3 ครั้งระหว่างพัฒนา (ครั้งแรกใช้ min variance solver ที่ยังแม่นไม่พอ) และหลังจากนั้นรันซ้ำเพื่อแก้การรายงานเท่านั้น (benchmark ไทยเป็น USD, ตารางเพิ่ม, กราฟภาษาไทย) ครั้งที่ 4 หลังเปลี่ยน eigenvalue และ linear solve เป็นแบบเขียนเอง (ผลต่าง < 10⁻¹⁵) แบบที่เลือก, limit, kill rule และวันแบ่งไม่เคยเปลี่ยน (ตรวจด้วย hash ใน `test_run_log.json`)
-3. **ต้องรันบนเครื่องตัวเองก่อนส่ง:** clone repo แล้วรันตามขั้นตอนข้างบน ตรวจว่า `results/summary.md` ตรงกัน
-4. **Limit รายเดือนไม่มีการสั่งการ:** ต้องเขียนในรายงานว่าเมื่อทะลุ limit จะทำอะไร (ปัจจุบัน: นับและรายงาน, การหยุดใช้ kill rule)
-5. **ข้อมูลอ้างอิงไฟล์วันที่ 20 ธ.ค. 2026:** `data/prices_daily.csv` ดาวน์โหลด 2026-12-20 (ดู `data/download_log.json`) ถ้ารัน `--refresh` ตัวเลขอาจขยับเพราะ Yahoo แก้ข้อมูลย้อนหลัง ให้รายงานตามไฟล์ที่ commit ไว้
-6. ^SET.BK ยังอยู่ในไฟล์ข้อมูลแต่ไม่ได้ใช้ (Yahoo มีแค่วันเดียว)
 
 ## แหล่งข้อมูลและเครื่องมือ
 
