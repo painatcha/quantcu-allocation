@@ -10,6 +10,7 @@ import numpy as np
 from src import config as C
 from src import data as D
 from src import pipeline as P
+from src import posthoc
 from src import report
 
 np.random.seed(C.SEED)
@@ -44,7 +45,9 @@ def main():
     P.check_risk(rets, rf, sel, full, base)
     P.check_theme_a(rets, rf, sel, full, base)
     P.check_attribution(rets, rf, sel, full)
-    # 4) FIGURES + SUMMARY
+    # 4) POST-HOC (descriptive only, written after the test was seen; selects nothing)
+    posthoc.run(rets, rf)
+    # 5) FIGURES + SUMMARY
     report.make_all()
 
 

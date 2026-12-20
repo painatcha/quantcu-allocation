@@ -118,3 +118,13 @@ def test_breakeven_cost():
     assert abs(be["breakeven_bps"] - 20.0) < 1e-6    # 20 bps per month x turnover 1 = the 0.2% edge
     lose = P.breakeven_cost(base, {"s": strat.with_cost(0)}, rf, idx[0], idx[-1])
     assert lose["breakeven_bps"] is None
+
+
+def test_linear_algebra_helpers_match_numpy():
+    from src.methods import largest_eigenvalue, solve_linear
+    rng = np.random.default_rng(3)
+    x = rng.normal(size=(60, 8))
+    cov = np.cov(x, rowvar=False)
+    assert abs(largest_eigenvalue(cov) - np.linalg.eigvalsh(cov).max()) < 1e-10
+    a = rng.normal(size=(9, 9)); b = rng.normal(size=9)
+    assert np.allclose(solve_linear(a, b), np.linalg.solve(a, b), atol=1e-10)

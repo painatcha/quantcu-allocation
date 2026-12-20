@@ -168,6 +168,45 @@ Note: 2026 is a partial year (data to 2026-11-30).
 | stress: COVID crash (Feb-Mar 2020)     | TOTAL (gross, before costs) |        1.000 |              nan     |             -0.043 |
 | stress: COVID crash (Feb-Mar 2020)     | avg risk-free per year      |      nan     |              nan     |              0.014 |
 
+## Post-hoc (descriptive only, written after the test was seen; selects nothing)
+
+```json
+{
+  "note": "post-hoc, descriptive only; not used for selection; not a trial",
+  "selected": "min_variance_36m",
+  "vs": "60/40 SPY/AGG",
+  "bootstrap": {
+    "method": "stationary bootstrap (Politis & Romano 1994), paired",
+    "mean_block_months": 6,
+    "n_boot": 5000,
+    "seed": 2026,
+    "train": {
+      "months": 120,
+      "sharpe_a": 1.5505576949225872,
+      "sharpe_b": 1.2275216238623843,
+      "diff": 0.32303607106020293,
+      "ci95_low": -0.3830388444224877,
+      "ci95_high": 1.0004644227559458,
+      "share_boot_diff_gt_0": 0.8152
+    },
+    "test": {
+      "months": 83,
+      "sharpe_a": 0.16298415671454028,
+      "sharpe_b": 0.5547984320241895,
+      "diff": -0.3918142753096493,
+      "ci95_low": -0.9707601958801045,
+      "ci95_high": 0.19542702331790207,
+      "share_boot_diff_gt_0": 0.087
+    }
+  },
+  "corr_SPY_IEF_monthly": {
+    "train": -0.4507747194604845,
+    "test": 0.29086703832529115,
+    "2022": 0.6068822334280116
+  }
+}
+```
+
 ## Appendix: self-written methods vs library
 
 | self_written                                                    | library                          |   max_abs_diff | compared_on          |   rebalance_dates_x_windows |

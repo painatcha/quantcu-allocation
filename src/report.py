@@ -31,6 +31,21 @@ plt.rcParams.update({
 })
 
 
+def label(name: str) -> str:
+    """Readable names for figure legends (code names stay in the CSV files)."""
+    m = {"min_variance": "Min variance", "risk_parity": "Risk parity", "max_sharpe": "Max Sharpe"}
+    for k, v in m.items():
+        if name.startswith(k):
+            return f"{v} หน้าต่าง {name.rsplit('_', 1)[1].rstrip('m')} เดือน"
+    if name == "equal_weight":
+        return "Equal weight (8 ETF เท่ากัน)"
+    if name.startswith("60/40"):
+        return "60/40 (หุ้น SPY / พันธบัตร AGG)"
+    if name.startswith("Thai"):
+        return "ดัชนีไทย TDEX (แปลงเป็น USD)"
+    return name
+
+
 def _vline(ax, date, text):
     ax.axvline(pd.Timestamp(date), color=INK2, lw=1, ls="--")
     ax.annotate(text, (pd.Timestamp(date), 1), xycoords=("data", "axes fraction"),
@@ -45,7 +60,7 @@ def fig_weights(sel):
     ax.set_ylim(0, 1)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
     _vline(ax, C.TEST_START, "เริ่มช่วง test")
-    ax.set_title(f"น้ำหนักของแต่ละ ETF ตามเวลา: {sel['selected_config']} (แบบที่เลือกจากช่วง train)", loc="left", color=INK)
+    ax.set_title(f"น้ำหนักของแต่ละ ETF ตามเวลา: {label(sel['selected_config'])} (แบบที่เลือกจากช่วง train)", loc="left", color=INK)
     ax.legend(ncol=8, loc="upper center", bbox_to_anchor=(0.5, -0.08), fontsize=8)
     fig.tight_layout()
     fig.savefig(F / "weights_over_time.png")
@@ -59,7 +74,8 @@ def fig_wealth(sel, risk):
     fig, ax = plt.subplots(figsize=(8, 3.8))
     colors = [PALETTE[0], PALETTE[1], PALETTE[2], PALETTE[3]]
     for c, col in zip(keep, colors):
-        ax.plot(wealth.index, wealth[c], color=col, lw=2 if c == sel["selected_config"] else 1.4, label=c)
+        ax.plot(wealth.index, wealth[c], color=col, lw=2 if c == sel["selected_config"] else 1.4,
+                label=label(c) + (" (แบบที่เลือก)" if c == sel["selected_config"] else ""))
         ax.annotate(f"{wealth[c].iloc[-1]:.2f}", (wealth.index[-1], wealth[c].iloc[-1]),
                     xytext=(4, 0), textcoords="offset points", va="center", fontsize=8, color=INK)
     _vline(ax, C.TEST_START, "เริ่มช่วง test")
@@ -85,7 +101,7 @@ def fig_annual():
     n = y.shape[1]
     wbar = 0.8 / n
     for i, c in enumerate(y.columns):
-        ax.bar(y.index + (i - (n - 1) / 2) * wbar, y[c], width=wbar * 0.9, color=PALETTE[i], label=c)
+        ax.bar(y.index + (i - (n - 1) / 2) * wbar, y[c], width=wbar * 0.9, color=PALETTE[i], label=label(c))
     ax.axhline(C.ANNUAL_LOSS_LIMIT, color=PALETTE[7], lw=1.5, ls="--")
     ax.annotate("เพดานขาดทุนของกองทุน −25% ต่อปีปฏิทิน", (y.index.min() - 0.5, C.ANNUAL_LOSS_LIMIT),
                 xytext=(0, 4), textcoords="offset points", fontsize=8, color=INK)
@@ -131,10 +147,28 @@ def fig_drawdown(sel, risk):
     ax.annotate("ระดับ kill rule (1.5 เท่าของ max drawdown ช่วง train)", (k.index[0], -risk["train_limits"]["kill_drawdown"]),
                 xytext=(0, -11), textcoords="offset points", fontsize=8, color=INK)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
-    ax.set_title(f"Drawdown ช่วง test ของ {sel['selected_config']}", loc="left", color=INK)
+    ax.set_title(f"Drawdown ช่วง test ของ {label(sel['selected_config'])}", loc="left", color=INK)
     ax.legend(fontsize=8, loc="lower left")
     fig.tight_layout()
     fig.savefig(F / "test_drawdown_kill_rule.png")
+    plt.close(fig)
+
+
+def fig_corr():
+    """Post-hoc evidence for the thesis: 12-month rolling correlation SPY vs IEF."""
+    c = pd.read_csv(R / "posthoc_rolling_corr.csv", index_col=0, parse_dates=True).iloc[:, 0].dropna()
+    c = c.loc[pd.Timestamp(C.TRAIN_START):]
+    fig, ax = plt.subplots(figsize=(8, 3))
+    ax.plot(c.index, c, color=PALETTE[0], lw=2)
+    ax.axhline(0, color=INK2, lw=0.8)
+    ax.axvspan(pd.Timestamp("2022-01-01"), pd.Timestamp("2022-10-31"), color=GRID, zorder=0)
+    ax.annotate("ขึ้นดอกเบี้ย 2022", (pd.Timestamp("2022-01-15"), -0.9), fontsize=8, color=INK)
+    _vline(ax, C.TEST_START, "เริ่มช่วง test")
+    ax.set_ylim(-1, 1)
+    ax.set_title("สหสัมพันธ์ (correlation) ย้อนหลัง 12 เดือน ระหว่างหุ้น SPY กับพันธบัตร IEF (วิเคราะห์หลังเห็นผล ไม่ใช้เลือกกลยุทธ์)",
+                 loc="left", color=INK, fontsize=9.5)
+    fig.tight_layout()
+    fig.savefig(F / "posthoc_stock_bond_corr.png")
     plt.close(fig)
 
 
@@ -215,6 +249,12 @@ def write_summary():
         "",
         pd.read_csv(R / "attribution.csv").to_markdown(index=False, floatfmt=".3f"),
         "",
+        "## Post-hoc (descriptive only, written after the test was seen; selects nothing)",
+        "",
+        "```json",
+        (R / "posthoc.json").read_text() if (R / "posthoc.json").exists() else "{}",
+        "```",
+        "",
         "## Appendix: self-written methods vs library",
         "",
         pd.read_csv(R / "self_vs_library.csv").to_markdown(index=False, floatfmt=".2e"),
@@ -232,5 +272,7 @@ def make_all():
     fig_annual()
     fig_rc()
     fig_drawdown(sel, risk)
+    if (R / "posthoc_rolling_corr.csv").exists():
+        fig_corr()
     write_summary()
     print(f"[report] figures in {F.name}/, summary in {R.name}/summary.md")

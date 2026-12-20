@@ -64,16 +64,57 @@ def risk_contribution(w: np.ndarray, cov: np.ndarray) -> np.ndarray:
     return w * m / (w @ m)
 
 
+# ------------------------------------------------------------------ small linear-algebra helpers (self-written)
+def largest_eigenvalue(cov: np.ndarray, tol: float = 1e-14, max_iter: int = 10_000) -> float:
+    """Largest eigenvalue of a symmetric PSD matrix by power iteration
+    (repeat v <- Sigma v / ||Sigma v||; the Rayleigh quotient v'Sigma v converges to it)."""
+    v = np.ones(cov.shape[0]) / np.sqrt(cov.shape[0])
+    lam = 0.0
+    for _ in range(max_iter):
+        z = cov @ v
+        norm = np.sqrt(z @ z)
+        if norm == 0.0:
+            return 0.0
+        v = z / norm
+        lam_new = v @ cov @ v
+        if abs(lam_new - lam) <= tol * max(lam_new, 1e-300):
+            return lam_new
+        lam = lam_new
+    return lam
+
+
+def solve_linear(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Solve a x = b by Gaussian elimination with partial pivoting + back substitution."""
+    a = np.array(a, dtype=float)
+    b = np.array(b, dtype=float)
+    n = len(b)
+    for k in range(n):
+        p = k + int(np.argmax(np.abs(a[k:, k])))
+        if a[p, k] == 0.0:
+            raise np.linalg.LinAlgError("singular matrix")
+        if p != k:
+            a[[k, p]] = a[[p, k]]
+            b[[k, p]] = b[[p, k]]
+        f = a[k + 1:, k] / a[k, k]
+        a[k + 1:, k:] -= np.outer(f, a[k, k:])
+        b[k + 1:] -= f * b[k]
+    x = np.zeros(n)
+    for k in range(n - 1, -1, -1):
+        x[k] = (b[k] - a[k, k + 1:] @ x[k + 1:]) / a[k, k]
+    return x
+
+
 # ------------------------------------------------------------------ minimum variance
 def min_variance_pg(cov: np.ndarray, cap: float = 1.0, tol: float = 1e-12,
                     max_iter: int = 20_000) -> np.ndarray:
     """min w' Sigma w  s.t. sum w = 1, 0 <= w <= cap.
 
     Accelerated projected gradient (FISTA). Gradient = 2 Sigma w; step = 1/L
-    with L = 2 * largest eigenvalue (Lipschitz constant of the gradient).
+    with L = 2 * largest eigenvalue (Lipschitz constant of the gradient),
+    found by our own power iteration.
     """
     n = cov.shape[0]
-    lip = 2.0 * np.linalg.eigvalsh(cov).max()
+    lip = 2.0 * largest_eigenvalue(cov)
     step = 1.0 / lip
     w = project_capped_simplex(np.full(n, 1.0 / n), cap)
     y, t = w.copy(), 1.0
@@ -108,7 +149,7 @@ def _polish_active_set(w, cov, cap, eps=1e-6):
     a[:k, k] = -1.0
     a[k, :k] = 1.0
     rhs = np.concatenate([-2 * cov[np.ix_(free, up)] @ wu[up], [1.0 - wu.sum()]])
-    sol = np.linalg.solve(a, rhs)
+    sol = solve_linear(a, rhs)
     cand = wu.copy()
     cand[free] = sol[:k]
     lam = sol[k]
