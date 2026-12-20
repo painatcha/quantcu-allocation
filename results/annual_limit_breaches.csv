@@ -1,0 +1,5 @@
+portfolio,train_years_breaching_25pct,test_years_breaching_25pct,worst_year_train,worst_year_test
+min_variance_36m,0,0,-0.022613,-0.171606
+equal_weight,0,0,-0.0547445,-0.180278
+60/40 SPY/AGG,0,0,-0.0234642,-0.15853
+Thai benchmark (TDEX.BK in USD),0,0,-0.241354,-0.108328

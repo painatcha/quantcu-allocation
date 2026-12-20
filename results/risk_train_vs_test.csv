@@ -1,0 +1,5 @@
+measure,train,test_realised,test_outcome
+monthly VaR 95% (loss),0.0185602,0.0419814,14 of 83 months lost more than the train VaR (expected about 5%)
+monthly ES 95% (loss) = monthly loss limit,0.0226885,0.0502864,12 months breached the limit
+max drawdown,0.0499674,0.228653,deepest at 2022-10-31; kill level 0.0750 first crossed 2022-03-31
+worst calendar-year return,-0.022613,-0.171606,worst test year 2022; fund limit -25%

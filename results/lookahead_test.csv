@@ -1,0 +1,13 @@
+config,period,sharpe_correct,sharpe_lookahead_1m,change
+min_variance_36m,train,1.55056,1.61596,0.065404
+min_variance_36m,test,0.162984,0.149923,-0.0130607
+min_variance_60m,train,1.46734,1.50301,0.03567
+min_variance_60m,test,0.150902,0.141138,-0.0097646
+risk_parity_36m,train,1.13433,1.16401,0.0296873
+risk_parity_36m,test,0.21535,0.236863,0.0215132
+risk_parity_60m,train,1.11659,1.13957,0.0229788
+risk_parity_60m,test,0.204858,0.21669,0.0118318
+max_sharpe_36m,train,1.16841,1.56539,0.396974
+max_sharpe_36m,test,0.53296,0.826196,0.293237
+max_sharpe_60m,train,1.11365,1.43966,0.326013
+max_sharpe_60m,test,0.564656,0.736627,0.171971

@@ -1,0 +1,19 @@
+config,period,selected,name,months,sharpe,ann_return,ann_vol,max_dd,turnover_per_year,worst_year,baseline
+min_variance_36m,train,True,min_variance_36m,120,1.55056,0.0788776,0.0462984,-0.0499674,0.485304,-0.022613,False
+min_variance_36m,test,True,min_variance_36m,83,0.162984,0.0395363,0.0888082,-0.228653,0.767355,-0.171606,False
+min_variance_60m,train,False,min_variance_60m,120,1.46734,0.0739378,0.0458061,-0.0574105,0.272527,-0.0194438,False
+min_variance_60m,test,False,min_variance_60m,83,0.150902,0.0384508,0.0885213,-0.209381,0.488978,-0.160444,False
+risk_parity_36m,train,False,risk_parity_36m,120,1.13433,0.0724499,0.0585919,-0.0725369,0.411682,-0.0403585,False
+risk_parity_36m,test,False,risk_parity_36m,83,0.21535,0.0458417,0.10041,-0.220033,0.36617,-0.176402,False
+risk_parity_60m,train,False,risk_parity_60m,120,1.11659,0.0705118,0.0578624,-0.0728758,0.31829,-0.0413219,False
+risk_parity_60m,test,False,risk_parity_60m,83,0.204858,0.0448416,0.10098,-0.217161,0.31134,-0.174297,False
+max_sharpe_36m,train,False,max_sharpe_36m,120,1.16841,0.0759307,0.0596192,-0.0548518,1.61115,-0.0457514,False
+max_sharpe_36m,test,False,max_sharpe_36m,83,0.53296,0.0856636,0.114546,-0.209377,1.52169,-0.149459,False
+max_sharpe_60m,train,False,max_sharpe_60m,120,1.11365,0.0715105,0.0589213,-0.0761834,0.870886,-0.0361369,False
+max_sharpe_60m,test,False,max_sharpe_60m,83,0.564656,0.0856805,0.106708,-0.201686,1.12707,-0.150448,False
+equal_weight,train,False,equal_weight,120,0.906617,0.0731403,0.0752197,-0.0762972,0.284475,-0.0547445,True
+equal_weight,test,False,equal_weight,83,0.292644,0.0567874,0.114632,-0.23098,0.272545,-0.180278,True
+60/40 SPY/AGG,train,False,60/40 SPY/AGG,120,1.22752,0.096308,0.0728906,-0.082129,0.174891,-0.0234642,True
+60/40 SPY/AGG,test,False,60/40 SPY/AGG,83,0.554798,0.0886548,0.114189,-0.200604,0.194335,-0.15853,True
+Thai benchmark (TDEX.BK in USD),train,False,Thai benchmark (TDEX.BK in USD),120,0.602508,0.108025,0.192826,-0.328323,0,-0.241354,True
+Thai benchmark (TDEX.BK in USD),test,False,Thai benchmark (TDEX.BK in USD),83,0.0846163,0.0226683,0.230211,-0.315252,0,-0.108328,True
