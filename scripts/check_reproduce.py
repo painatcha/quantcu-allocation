@@ -2,7 +2,10 @@
 
 Usage (after running run_all.py):  python scripts/check_reproduce.py [git-ref]
 Compares every results/*.csv and *.json with the version committed at git-ref
-(default HEAD). Numbers must match to 1e-6 relative; text must match exactly.
+(default HEAD). Numbers must match to 1e-5 relative or 1e-8 absolute (CSV files
+store 6 significant digits; BLAS and scipy differ in the last digits between
+machines); text must match exactly. In self_vs_library.csv the differences are
+numerical noise, so the check there is that they stay below 1e-6.
 Ignored: run timestamps and the run log (they change on every run).
 """
 import json
@@ -32,7 +35,7 @@ def same_json(a, b, path=""):
     if isinstance(a, list) and isinstance(b, list):
         return len(a) == len(b) and all(same_json(x, y, path) for x, y in zip(a, b))
     if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
-        ok = np.isclose(a, b, rtol=1e-6, atol=1e-12)
+        ok = np.isclose(a, b, rtol=1e-5, atol=1e-8)
     else:
         ok = a == b
     if not ok:
@@ -48,9 +51,14 @@ def same_csv(new_text, old_text):
         print(f"  shape/columns differ: {a.shape} vs {b.shape}")
         return False
     for c in a.columns:
-        if pd.api.types.is_numeric_dtype(a[c]) and pd.api.types.is_numeric_dtype(b[c]):
-            if not np.allclose(a[c], b[c], rtol=1e-6, atol=1e-12, equal_nan=True):
-                print(f"  column {c} differs")
+        if c == "max_abs_diff":
+            if not (a[c] < 1e-6).all():
+                print(f"  self-written vs library difference too large: {a[c].tolist()}")
+                return False
+        elif pd.api.types.is_numeric_dtype(a[c]) and pd.api.types.is_numeric_dtype(b[c]):
+            if not np.allclose(a[c], b[c], rtol=1e-5, atol=1e-8, equal_nan=True):
+                d = (a[c] - b[c]).abs()
+                print(f"  column {c} differs: max abs diff {d.max():.3g} at row {int(d.idxmax())}")
                 return False
         elif not a[c].astype(str).equals(b[c].astype(str)):
             print(f"  column {c} differs")
