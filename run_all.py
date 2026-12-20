@@ -23,7 +23,7 @@ def main():
     a = ap.parse_args()
 
     if a.synthetic:
-        C.RESULTS_DIR = P.R = report.R = C.ROOT / "results_synthetic"
+        C.RESULTS_DIR = P.R = report.R = posthoc.R = C.ROOT / "results_synthetic"
         C.FIG_DIR = report.F = C.ROOT / "figures_synthetic"
         daily = D.synthetic()
     else:

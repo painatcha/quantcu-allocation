@@ -54,7 +54,8 @@ python run_all.py --refresh  # re-download everything from Yahoo Finance (number
 ```
 
 ทุกตัวเลขในรายงานมาจากไฟล์ใน `results/` และรูปใน `figures/` ที่ `run_all.py` สร้าง ไม่มีขั้นตอนสุ่ม (ตั้ง seed ไว้ใน `src/config.py`)
-รันสองครั้งได้ผลเหมือนกันทุกไฟล์ ยกเว้นเวลาที่บันทึกใน `config_log.csv`
+รันสองครั้งได้ตัวเลขเหมือนกันทุกไฟล์ ยกเว้นเวลาที่บันทึกใน `config_log.csv` และ `selection.json` และทุกครั้งที่รันจะเพิ่มหนึ่งบรรทัดใน `test_run_log.json` (บันทึกว่าช่วง test ถูกรันอีกครั้งด้วย selection เดิม)
+`python scripts/check_reproduce.py` ตรวจว่าตัวเลขตรงกับไฟล์ที่ commit ไว้
 
 ## โครงสร้าง
 
