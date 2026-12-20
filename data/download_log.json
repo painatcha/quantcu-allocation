@@ -2,6 +2,9 @@
   "source": "Yahoo Finance (https://finance.yahoo.com) via yfinance",
   "yfinance_version": "1.9.0",
   "downloaded_at_utc": "2026-12-20T05:19:56+00:00",
+  "added_later": {
+    "THB=X": "2026-12-20T06:45:52+00:00"
+  },
   "adjusted": "auto_adjust=True: prices adjusted for dividends and splits",
   "start_requested": "2004-01-01",
   "coverage": {
@@ -64,6 +67,11 @@
       "first": "2026-12-18",
       "last": "2026-12-18",
       "n_obs": 1
+    },
+    "THB=X": {
+      "first": "2004-01-01",
+      "last": "2026-12-18",
+      "n_obs": 5957
     }
   }
 }

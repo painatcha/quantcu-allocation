@@ -2,8 +2,8 @@ period,portfolio,sharpe_0bps,sharpe_10bps,sharpe_20bps
 train,min_variance_36m,1.56284,1.55056,1.53819
 train,equal_weight,0.912043,0.906617,0.901179
 train,60/40 SPY/AGG,1.23177,1.22752,1.22326
-train,Thai benchmark (TDEX.BK),0.668582,0.668582,0.668582
+train,Thai benchmark (TDEX.BK in USD),0.602508,0.602508,0.602508
 test,min_variance_36m,0.171671,0.162984,0.154291
 test,equal_weight,0.295018,0.292644,0.29027
 test,60/40 SPY/AGG,0.556476,0.554798,0.553121
-test,Thai benchmark (TDEX.BK),0.152768,0.152768,0.152768
+test,Thai benchmark (TDEX.BK in USD),0.0846163,0.0846163,0.0846163

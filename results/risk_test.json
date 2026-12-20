@@ -1,7 +1,7 @@
 {
   "train_limits": {
     "monthly_VaR95": 0.018560240754655323,
-    "monthly_ES95": 0.0226884641302835,
+    "monthly_ES95": 0.022688464130283498,
     "train_max_drawdown": 0.04996739583278986,
     "limit_monthly_loss": "monthly loss should not exceed train ES95 = 0.0227",
     "annual_loss_limit": -0.25,
@@ -12,17 +12,17 @@
   "test_months_loss_beyond_VaR95": 14,
   "test_months_loss_beyond_ES95_limit": 12,
   "expected_share_beyond_VaR95": 0.05,
-  "test_max_drawdown": -0.22865267922221844,
+  "test_max_drawdown": -0.22865267922221832,
   "test_max_drawdown_date": "2022-10-31",
   "kill_rule_triggered": "2022-03-31",
   "continue_to_end": {
-    "ann_return": 0.039536300044308526,
-    "max_dd": -0.22865267922221844,
-    "sharpe": 0.16298355012029575
+    "ann_return": 0.039536300044308303,
+    "max_dd": -0.22865267922221832,
+    "sharpe": 0.16298355012029545
   },
   "stop_by_rule": {
     "ann_return": 0.029284294258006716,
     "max_dd": -0.08879083768543006,
-    "sharpe": 0.0327112609205216
+    "sharpe": 0.03271126092052123
   }
 }

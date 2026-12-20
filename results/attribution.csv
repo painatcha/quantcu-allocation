@@ -1,0 +1,41 @@
+period,asset,avg_weight,asset_return_total,contribution_sum
+train,SPY,0.243538,2.52758,0.329669
+train,EFA,0.00304304,0.695908,0.00350687
+train,EEM,0,0.33225,0
+train,IEF,0.35,0.540372,0.156899
+train,TLT,0.0424808,1.00928,0.0283163
+train,LQD,0.327442,0.778044,0.200377
+train,GLD,0.0334956,0.331656,0.059242
+train,VNQ,0,2.09334,0
+train,"TOTAL (gross, before costs)",1,,0.77801
+train,avg risk-free per year,,,0.00543008
+test,SPY,0.0484766,1.50438,0.039285
+test,EFA,0.0480761,0.75738,0.0204294
+test,EEM,0.0127574,0.528895,-0.0226904
+test,IEF,0.35,-0.0110551,0.00239769
+test,TLT,0.0338297,-0.257951,-0.0278178
+test,LQD,0.331596,0.0443745,0.0195931
+test,GLD,0.175264,1.32435,0.269667
+test,VNQ,0,0.323321,0
+test,"TOTAL (gross, before costs)",1,,0.300864
+test,avg risk-free per year,,,0.0284052
+stress: 2022 rate hikes (Jan-Oct 2022),SPY,0,-0.177443,0
+stress: 2022 rate hikes (Jan-Oct 2022),EFA,0.0554068,-0.22951,-0.0168047
+stress: 2022 rate hikes (Jan-Oct 2022),EEM,0.0850031,-0.294155,-0.0300833
+stress: 2022 rate hikes (Jan-Oct 2022),IEF,0.35,-0.168763,-0.0631148
+stress: 2022 rate hikes (Jan-Oct 2022),TLT,0.0583407,-0.340971,-0.0247279
+stress: 2022 rate hikes (Jan-Oct 2022),LQD,0.35,-0.218253,-0.083248
+stress: 2022 rate hikes (Jan-Oct 2022),GLD,0.101249,-0.11143,-0.0220062
+stress: 2022 rate hikes (Jan-Oct 2022),VNQ,0,-0.268381,0
+stress: 2022 rate hikes (Jan-Oct 2022),"TOTAL (gross, before costs)",1,,-0.239985
+stress: 2022 rate hikes (Jan-Oct 2022),avg risk-free per year,,,0.012763
+stress: COVID crash (Feb-Mar 2020),SPY,0.0989074,-0.194152,-0.020366
+stress: COVID crash (Feb-Mar 2020),EFA,0.131698,-0.207765,-0.0281708
+stress: COVID crash (Feb-Mar 2020),EEM,0,-0.189503,0
+stress: COVID crash (Feb-Mar 2020),IEF,0.35,0.0679467,0.0233955
+stress: COVID crash (Feb-Mar 2020),TLT,0.00491995,0.134257,0.000627461
+stress: COVID crash (Feb-Mar 2020),LQD,0.35,-0.0528935,-0.0182716
+stress: COVID crash (Feb-Mar 2020),GLD,0.0644747,-0.00857161,-0.000549314
+stress: COVID crash (Feb-Mar 2020),VNQ,0,-0.250558,0
+stress: COVID crash (Feb-Mar 2020),"TOTAL (gross, before costs)",1,,-0.0433348
+stress: COVID crash (Feb-Mar 2020),avg risk-free per year,,,0.0137

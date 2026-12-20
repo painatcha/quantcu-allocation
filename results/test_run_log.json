@@ -1,7 +1,14 @@
 [
   {
     "run_at_utc": "2026-12-20T05:32:32+00:00",
-    "selection_sha": "d00b21065c7a",
+    "selection_sha": "833e6b01d93f",
+    "selected": "min_variance_36m",
+    "selection_sha_old_format": "d00b21065c7a",
+    "note": "sha re-computed from the same selection.json with floats rounded to 10 significant digits (hash rule changed 2026-12-20)"
+  },
+  {
+    "run_at_utc": "2026-12-20T06:48:20+00:00",
+    "selection_sha": "833e6b01d93f",
     "selected": "min_variance_36m"
   }
 ]

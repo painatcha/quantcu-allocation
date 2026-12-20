@@ -11,11 +11,13 @@
 ```bash
 git clone https://github.com/painatcha/quantcu-allocation.git
 cd quantcu-allocation
+# ต้องใช้ Python 3.12 ขึ้นไป (numpy 2.5 ไม่รองรับ 3.11); ทดสอบแล้วบน 3.12 และ 3.13
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q          # unit tests (7 tests, ~2 s)
-python run_all.py            # uses cached data/prices_daily.csv, ~3 minutes
-python run_all.py --refresh  # re-download from Yahoo Finance first (numbers may move slightly if Yahoo revises history)
+python -m pytest -q          # unit tests (11 tests, ~10 s)
+python run_all.py            # uses cached data/prices_daily.csv, ~1 minute (runs configurations in parallel)
+python run_all.py --refresh  # re-download everything from Yahoo Finance (numbers may move: Yahoo revises adjusted history)
+# ถ้าเพิ่ม ticker ใหม่ใน config.py โปรแกรมจะดาวน์โหลดเฉพาะตัวใหม่ ราคาเดิมไม่เปลี่ยน
 ```
 
 ทุกตัวเลขในรายงานมาจากไฟล์ใน `results/` และรูปใน `figures/` ที่ `run_all.py` สร้าง ไม่มีขั้นตอนสุ่ม (ตั้ง seed ไว้ใน `src/config.py`)
@@ -37,7 +39,8 @@ python run_all.py --refresh  # re-download from Yahoo Finance first (numbers may
 ## การออกแบบ (สรุป)
 
 * **ข้อมูล:** ราคาปิดรายวันปรับเงินปันผลและการแตกหุ้นแล้ว (`auto_adjust=True`) จาก Yahoo Finance แปลงเป็นรายเดือน (สิ้นเดือน)
-  ETF: SPY, EFA, EEM, IEF, TLT, LQD, GLD, VNQ; อัตราไร้ความเสี่ยง ^IRX (lag 1 เดือน); 60/40 ใช้ SPY/AGG
+  ETF: SPY, EFA, EEM, IEF, TLT, LQD, GLD, VNQ; อัตราไร้ความเสี่ยง ^IRX (lag 1 เดือน); 60/40 ใช้ SPY/AGG;
+  benchmark ไทย TDEX.BK (ETF SET50) แปลงเป็น USD ด้วย THB=X เพื่อให้ทุกพอร์ตอยู่สกุลเงินเดียวกัน
 * **Split (กำหนดก่อนทดลอง):** train ม.ค. 2010 – ธ.ค. 2019 (120 เดือน), test ม.ค. 2020 – พ.ย. 2026 (83 เดือน),
   ข้อมูล 2005–2009 ใช้ประมาณค่ารอบแรกเท่านั้น
 * **ช่วงวิกฤต:** ม.ค.–ต.ค. 2022 (ดอกเบี้ยสหรัฐขึ้นเร็ว) และ ก.พ.–มี.ค. 2020 (โควิด)
@@ -45,6 +48,33 @@ python run_all.py --refresh  # re-download from Yahoo Finance first (numbers may
 * **ต้นทุน:** 10 bps × turnover ทุกครั้งที่ปรับพอร์ตรายเดือน, ทดสอบซ้ำที่ 20 bps
 * **เลือก:** Sharpe ratio ช่วง train สูงสุดหลังหักต้นทุน → `results/selection.json` (บันทึก limit และ kill rule ไว้ก่อนรัน test)
 * **เกณฑ์ผ่าน:** Sharpe ratio ช่วง test สูงกว่า baseline ทุกตัว
+
+## นิยามที่ต้องรู้ (ผู้ตรวจอาจถาม)
+
+| เรื่อง | นิยามในโค้ดนี้ |
+|---|---|
+| Turnover | ผลรวม \|น้ำหนักใหม่ − น้ำหนักหลัง drift\| ทุกสินทรัพย์ ต่อการปรับหนึ่งครั้ง; ตัวเลข "turnover ต่อปี" ไม่นับการซื้อครั้งแรกจากเงินสด (ม.ค. 2010) แต่ต้นทุนของครั้งนั้นยังหักอยู่ |
+| ต้นทุน | 10 bps × turnover หักจากผลตอบแทนเดือนที่ถือ; benchmark ไทยไม่คิดต้นทุน (เป็นตัวแทนดัชนี) |
+| Sharpe ratio | ค่าเฉลี่ยผลตอบแทนส่วนเกินรายเดือน / SD × √12; rf = ^IRX/100/12 ของสิ้นเดือนก่อนหน้า (^IRX เป็น yield แบบ discount จึงเป็นค่าประมาณ ต่างจาก yield จริงน้อยมาก) |
+| VaR / ES 95% | VaR = ขาดทุนของเดือนที่แย่อันดับ k, ES = ค่าเฉลี่ย k เดือนที่แย่ที่สุด, k = floor(5% × จำนวนเดือน) (train: k = 6 จาก 120) |
+| Limit รายเดือน | ขาดทุนรายเดือนไม่ควรเกิน ES95 ของ train; ใช้ **นับและรายงาน** จำนวนครั้งที่ทะลุ ไม่ได้สั่งขาย (การหยุดใช้ kill rule) |
+| Kill rule | drawdown **นับจากวันเริ่มช่วง test** ลึกเกิน 1.5 × max drawdown ของ train → ขายทั้งหมด (เสียต้นทุน 1 × turnover) แล้วถือ T-bill จนจบ ไม่มีกฎกลับเข้า |
+| ต้นทุนจุดคุ้มทุน | ระดับต้นทุน (bps × turnover) ที่ **ใช้กับทั้งกลยุทธ์และ baseline** แล้ว Sharpe ของกลยุทธ์เท่ากับ baseline ที่ดีที่สุด |
+| Deflated Sharpe | Bailey & López de Prado (2014) ใช้ Sharpe รายเดือนช่วง train, N = 6 configuration; มีตาราง sensitivity ถ้า N = 10–100 |
+| Max Sharpe | ใช้ scipy (ไม่ใช่ method ที่เขียนเอง); ถ้าไม่มีสินทรัพย์ไหนชนะเงินสดในหน้าต่างนั้น จะใช้ minimum variance แทน |
+| เพดานน้ำหนัก 35% | ใช้กับ min variance และ max Sharpe; **risk parity ไม่มีเพดาน** (เป็นการออกแบบตั้งแต่แรก ไม่ได้เปลี่ยนหลังเห็นผล test) |
+| Risk contribution | w_i(Σw)_i / w'Σw โดย Σ คือ covariance ที่ใช้ตัดสินน้ำหนักเดือนนั้น |
+| Tracking error | SD ของ (ผลพอร์ต − ผล baseline) รายเดือน × √12; baseline ที่ดีที่สุด = Sharpe สูงสุดในช่วงเดียวกัน |
+| ล็อก selection | `results/test_run_log.json` เก็บ hash ของ selection; ถ้า selection เปลี่ยน โปรแกรมจะหยุดไม่ยอมรันช่วง test |
+
+## หมายเหตุสำหรับเขียนรายงาน (สิ่งที่โค้ดแก้ให้ไม่ได้)
+
+1. **ตัวอย่างในโจทย์มีผลต่อการออกแบบ:** ตัวอย่างหน้า 9–12 ใช้ ETF แทบชุดเดียวกันและแสดงผลช่วง 2020–2026 แล้ว (น้ำหนักกระจุกที่พันธบัตร, ปี 2022 แย่) การเลือก ETF, เพดาน 35% และช่วงวิกฤตปี 2022 จึงทำหลังเคยเห็นข้อมูลช่วง test ทางอ้อม ต้องเปิดเผยในรายงาน
+2. **ช่วง test ถูกคำนวณหลายครั้ง:** 3 ครั้งระหว่างพัฒนา (ครั้งแรกใช้ min variance solver ที่ยังแม่นไม่พอ) และหลังจากนั้นรันซ้ำเพื่อแก้การรายงานเท่านั้น (benchmark ไทยเป็น USD, ตารางเพิ่ม, กราฟภาษาไทย) แบบที่เลือก, limit, kill rule และวันแบ่งไม่เคยเปลี่ยน (ตรวจด้วย hash ใน `test_run_log.json`)
+3. **ต้องรันบนเครื่องตัวเองก่อนส่ง:** clone repo แล้วรันตามขั้นตอนข้างบน ตรวจว่า `results/summary.md` ตรงกัน
+4. **Limit รายเดือนไม่มีการสั่งการ:** ต้องเขียนในรายงานว่าเมื่อทะลุ limit จะทำอะไร (ปัจจุบัน: นับและรายงาน, การหยุดใช้ kill rule)
+5. **ข้อมูลอ้างอิงไฟล์วันที่ 20 ธ.ค. 2026:** `data/prices_daily.csv` ดาวน์โหลด 2026-12-20 (ดู `data/download_log.json`) ถ้ารัน `--refresh` ตัวเลขอาจขยับเพราะ Yahoo แก้ข้อมูลย้อนหลัง ให้รายงานตามไฟล์ที่ commit ไว้
+6. ^SET.BK ยังอยู่ในไฟล์ข้อมูลแต่ไม่ได้ใช้ (Yahoo มีแค่วันเดียว)
 
 ## หมายเหตุเรื่องการใช้ AI
 

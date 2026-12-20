@@ -1,15 +1,15 @@
 {
-  "decided_at_utc": "2026-12-20T05:32:32+00:00",
+  "decided_at_utc": "2026-12-20T06:48:20+00:00",
   "rule": "highest train Sharpe ratio after costs",
   "pass_rule": "test Sharpe after costs > Sharpe of every baseline in the test period",
   "selected_config": "min_variance_36m",
   "method": "min_variance",
   "window_months": 36,
-  "train_sharpe": 1.5505577146505212,
+  "train_sharpe": 1.550557714650521,
   "best_baseline_train": "60/40 SPY/AGG",
   "risk_limits_from_train": {
     "monthly_VaR95": 0.018560240754655323,
-    "monthly_ES95": 0.0226884641302835,
+    "monthly_ES95": 0.022688464130283498,
     "train_max_drawdown": 0.04996739583278986,
     "limit_monthly_loss": "monthly loss should not exceed train ES95 = 0.0227",
     "annual_loss_limit": -0.25,

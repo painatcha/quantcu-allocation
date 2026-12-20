@@ -51,7 +51,7 @@ def summary(name: str, net: pd.Series, rf: pd.Series, turnover: pd.Series) -> di
         "ann_return": ann_return(net),
         "ann_vol": ann_vol(net),
         "max_dd": max_drawdown(net),
-        "turnover_per_year": float(turnover.reindex(net.index).fillna(0).mean() * 12),
+        "turnover_per_year": float(turnover.reindex(net.index).dropna().mean() * 12),
         "worst_year": float(calendar_years(net).min()),
     }
 
@@ -69,6 +69,17 @@ def expected_max_sr(var_sr: float, n_trials: int) -> float:
     g = 0.5772156649015329
     return float(np.sqrt(var_sr) * ((1 - g) * norm.ppf(1 - 1 / n_trials)
                                     + g * norm.ppf(1 - 1 / (n_trials * np.e))))
+
+
+def dsr_from_sr0(excess: pd.Series, sr0: float) -> float:
+    """Probability that the true (monthly) Sharpe exceeds sr0, adjusting for skew and kurtosis."""
+    x = excess.dropna().values
+    t = len(x)
+    sr = x.mean() / x.std(ddof=1)
+    skew = float(pd.Series(x).skew())
+    kurt = float(pd.Series(x).kurt()) + 3.0
+    z = (sr - sr0) * np.sqrt(t - 1) / np.sqrt(1 - skew * sr + (kurt - 1) / 4 * sr ** 2)
+    return float(norm.cdf(z))
 
 
 def deflated_sharpe(excess: pd.Series, sr_trials: list[float]) -> dict:

@@ -23,24 +23,35 @@ LOG_FILE = C.DATA_DIR / "download_log.json"
 
 def download(refresh: bool = False) -> pd.DataFrame:
     """Download adjusted daily closes for all tickers and cache them in data/."""
-    if DAILY_FILE.exists() and not refresh:
+    tickers = C.TICKERS + C.EXTRA_TICKERS
+    cached = load_daily() if DAILY_FILE.exists() and not refresh else None
+    missing = tickers if cached is None else [t for t in tickers if t not in cached.columns]
+    if not missing:
         print(f"[data] using cached {DAILY_FILE.name} (pass --refresh to re-download)")
-        return load_daily()
+        return cached
 
     import yfinance as yf
 
-    tickers = C.TICKERS + C.EXTRA_TICKERS
-    raw = yf.download(tickers, start=C.DOWNLOAD_START, auto_adjust=True,
+    # only tickers that are not cached yet are downloaded, so adding a series never
+    # silently changes the prices the earlier results were computed from
+    raw = yf.download(missing, start=C.DOWNLOAD_START, auto_adjust=True,
                       progress=False, threads=False)
-    close = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else raw[["Close"]]
+    new = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else raw[["Close"]].set_axis(missing, axis=1)
+    new = new.sort_index()
+    close = new if cached is None else cached.join(new, how="outer")
+    if cached is not None:
+        close = close.loc[close.index <= cached.index.max()]       # keep the original end date
     close = close.sort_index()
     C.DATA_DIR.mkdir(exist_ok=True)
     close.to_csv(DAILY_FILE)
 
+    old_log = json.loads(LOG_FILE.read_text()) if LOG_FILE.exists() and cached is not None else {}
+    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     log = {
         "source": "Yahoo Finance (https://finance.yahoo.com) via yfinance",
         "yfinance_version": yf.__version__,
-        "downloaded_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "downloaded_at_utc": old_log.get("downloaded_at_utc", stamp),
+        "added_later": {**old_log.get("added_later", {}), **({t: stamp for t in missing} if cached is not None else {})},
         "adjusted": "auto_adjust=True: prices adjusted for dividends and splits",
         "start_requested": C.DOWNLOAD_START,
         "coverage": {
@@ -79,9 +90,12 @@ def monthly_data(daily: pd.DataFrame | None = None):
 
     extra = pd.DataFrame(index=m.index)
     extra["AGG"] = m["AGG"].pct_change(fill_method=None)
-    thai = C.THAI_BENCHMARK if C.THAI_BENCHMARK in m and m[C.THAI_BENCHMARK].loc[C.TRAIN_START:].notna().all() else C.THAI_FALLBACK
-    extra["THAI"] = m[thai].pct_change(fill_method=None)
-    extra.attrs["thai_ticker"] = thai
+    thai_usd = m[C.THAI_BENCHMARK] / m[C.FX_THB]               # THB price / (THB per USD) = USD price
+    extra["THAI"] = thai_usd.pct_change(fill_method=None)
+    first_needed = pd.Timestamp(C.TRAIN_START)
+    if extra["THAI"].loc[first_needed:].isna().any():
+        raise SystemExit(f"{C.THAI_BENCHMARK} or {C.FX_THB} has missing months; cannot build the Thai benchmark")
+    extra.attrs["thai_ticker"] = f"{C.THAI_BENCHMARK} in USD"
 
     rf = (m[C.RISK_FREE] / 100.0 / 12.0).shift(1)
     rf.name = "rf"

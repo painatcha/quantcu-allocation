@@ -7,6 +7,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib import font_manager
+
 
 from . import config as C
 from . import metrics as X
@@ -16,8 +18,13 @@ R, F = C.RESULTS_DIR, C.FIG_DIR
 PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 
+# Thai font (SIL Open Font License, assets/fonts/OFL.txt) so labels match the Thai report
+for _f in ("Sarabun-Regular.ttf", "Sarabun-Bold.ttf"):
+    font_manager.fontManager.addfont(str(C.ROOT / "assets" / "fonts" / _f))
+
 plt.rcParams.update({
-    "figure.dpi": 150, "savefig.dpi": 200, "font.size": 9,
+    "font.family": "Sarabun", "font.size": 10,
+    "figure.dpi": 150, "savefig.dpi": 200,
     "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
     "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False,
@@ -37,8 +44,8 @@ def fig_weights(sel):
                  edgecolor="white", linewidth=0.4)
     ax.set_ylim(0, 1)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
-    _vline(ax, C.TEST_START, "start of test")
-    ax.set_title(f"Weights over time: {sel['selected_config']} (selected on train)", loc="left", color=INK)
+    _vline(ax, C.TEST_START, "เริ่มช่วง test")
+    ax.set_title(f"น้ำหนักของแต่ละ ETF ตามเวลา: {sel['selected_config']} (แบบที่เลือกจากช่วง train)", loc="left", color=INK)
     ax.legend(ncol=8, loc="upper center", bbox_to_anchor=(0.5, -0.08), fontsize=8)
     fig.tight_layout()
     fig.savefig(F / "weights_over_time.png")
@@ -55,13 +62,13 @@ def fig_wealth(sel, risk):
         ax.plot(wealth.index, wealth[c], color=col, lw=2 if c == sel["selected_config"] else 1.4, label=c)
         ax.annotate(f"{wealth[c].iloc[-1]:.2f}", (wealth.index[-1], wealth[c].iloc[-1]),
                     xytext=(4, 0), textcoords="offset points", va="center", fontsize=8, color=INK)
-    _vline(ax, C.TEST_START, "start of test")
+    _vline(ax, C.TEST_START, "เริ่มช่วง test")
     if risk["kill_rule_triggered"]:
         k = pd.Timestamp(risk["kill_rule_triggered"])
         ax.plot([k], [wealth.loc[k, sel["selected_config"]]], "o", ms=8, color=INK, mfc="white")
-        ax.annotate("kill rule", (k, wealth.loc[k, sel["selected_config"]]), xytext=(8, 8),
+        ax.annotate("kill rule ทำงาน", (k, wealth.loc[k, sel["selected_config"]]), xytext=(8, 8),
                     textcoords="offset points", fontsize=8, color=INK)
-    ax.set_title(f"Growth of 1 after {C.COST_BPS:g} bps costs (start Dec {pd.Timestamp(C.TRAIN_START).year - 1})",
+    ax.set_title(f"มูลค่าพอร์ตหลังหักต้นทุน {C.COST_BPS:g} bps เริ่มที่ 1 เมื่อสิ้นปี {pd.Timestamp(C.TRAIN_START).year - 1} (สกุล USD)",
                  loc="left", color=INK)
     ax.legend(loc="upper left", fontsize=8)
     fig.tight_layout()
@@ -71,20 +78,25 @@ def fig_wealth(sel, risk):
 
 def fig_annual():
     y = pd.read_csv(R / "calendar_year_returns.csv", index_col=0)
+    partial = y.index[y["partial_year"].astype(str) == "True"]
+    months = y["months_of_data"]
+    y = y.drop(columns=["months_of_data", "partial_year"])
     fig, ax = plt.subplots(figsize=(8, 3.6))
     n = y.shape[1]
     wbar = 0.8 / n
     for i, c in enumerate(y.columns):
         ax.bar(y.index + (i - (n - 1) / 2) * wbar, y[c], width=wbar * 0.9, color=PALETTE[i], label=c)
     ax.axhline(C.ANNUAL_LOSS_LIMIT, color=PALETTE[7], lw=1.5, ls="--")
-    ax.annotate("fund limit: -25% per calendar year", (y.index.min() - 0.5, C.ANNUAL_LOSS_LIMIT),
+    ax.annotate("เพดานขาดทุนของกองทุน −25% ต่อปีปฏิทิน", (y.index.min() - 0.5, C.ANNUAL_LOSS_LIMIT),
                 xytext=(0, 4), textcoords="offset points", fontsize=8, color=INK)
     ax.axvline(pd.Timestamp(C.TEST_START).year - 0.5, color=INK2, lw=1, ls=":")
     ax.axhline(0, color=INK2, lw=0.8)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
     ax.set_xticks(y.index)
-    ax.tick_params(axis="x", labelsize=7)
-    ax.set_title("Calendar-year returns after costs vs the 25% loss limit (dotted line = start of test)", loc="left", color=INK)
+    ax.set_xticklabels([f"{i}*" if i in partial else str(i) for i in y.index])
+    ax.tick_params(axis="x", labelsize=8)
+    note = "; ".join(f"*{i} มีข้อมูล {int(months[i])} เดือน" for i in partial)
+    ax.set_title(f"ผลตอบแทนรายปีปฏิทินหลังหักต้นทุน เทียบเพดานขาดทุน 25% (เส้นประ = เริ่มช่วง test) {note}", loc="left", color=INK, fontsize=9.5)
     ax.legend(ncol=4, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.1))
     fig.tight_layout()
     fig.savefig(F / "annual_returns_vs_limit.png")
@@ -96,14 +108,16 @@ def fig_rc():
     fig, axes = plt.subplots(1, 2, figsize=(8, 3.2), sharey=True)
     for ax, (when, g) in zip(axes, rc.groupby("when", sort=False)):
         x = range(len(g))
-        ax.bar([i - 0.2 for i in x], g["weight"], width=0.38, color=PALETTE[0], label="weight")
-        ax.bar([i + 0.2 for i in x], g["risk_contribution"], width=0.38, color=PALETTE[1], label="risk contribution")
+        ax.bar([i - 0.2 for i in x], g["weight"], width=0.38, color=PALETTE[0], label="น้ำหนัก")
+        ax.bar([i + 0.2 for i in x], g["risk_contribution"], width=0.38, color=PALETTE[1], label="สัดส่วนความเสี่ยง (risk contribution)")
         ax.set_xticks(list(x))
         ax.set_xticklabels(g["asset"], fontsize=8)
-        ax.set_title(f"{when}: month held {g['month_held'].iloc[0]}", loc="left", fontsize=9, color=INK)
+        th = {"test start": "วันเริ่มช่วง test", "deepest drawdown": "เดือนที่ drawdown ลึกที่สุด"}[when]
+        ax.set_title(f"{th}: น้ำหนักตัดสิน ณ {g['weights_decided_on'].iloc[0]}", loc="left", fontsize=9.5, color=INK)
         ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
-    axes[0].legend(fontsize=8)
-    fig.tight_layout()
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=2, fontsize=9)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
     fig.savefig(F / "risk_contribution.png")
     plt.close(fig)
 
@@ -111,13 +125,13 @@ def fig_rc():
 def fig_drawdown(sel, risk):
     k = pd.read_csv(R / "kill_rule_paths.csv", index_col=0, parse_dates=True)
     fig, ax = plt.subplots(figsize=(8, 3))
-    ax.plot(k.index, X.drawdown(k["continue"]), color=PALETTE[0], lw=2, label="continue to end")
-    ax.plot(k.index, X.drawdown(k["stop_by_kill_rule"]), color=PALETTE[1], lw=1.5, label="stop by kill rule")
+    ax.plot(k.index, X.drawdown(k["continue"]), color=PALETTE[0], lw=2, label="เดินต่อจนจบ")
+    ax.plot(k.index, X.drawdown(k["stop_by_kill_rule"]), color=PALETTE[1], lw=1.5, label="หยุดตาม kill rule แล้วถือ T-bill")
     ax.axhline(-risk["train_limits"]["kill_drawdown"], color=PALETTE[7], ls="--", lw=1.2)
-    ax.annotate("kill level (1.5 x train max drawdown)", (k.index[0], -risk["train_limits"]["kill_drawdown"]),
+    ax.annotate("ระดับ kill rule (1.5 เท่าของ max drawdown ช่วง train)", (k.index[0], -risk["train_limits"]["kill_drawdown"]),
                 xytext=(0, -11), textcoords="offset points", fontsize=8, color=INK)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
-    ax.set_title(f"Test-period drawdown of {sel['selected_config']}", loc="left", color=INK)
+    ax.set_title(f"Drawdown ช่วง test ของ {sel['selected_config']}", loc="left", color=INK)
     ax.legend(fontsize=8, loc="lower left")
     fig.tight_layout()
     fig.savefig(F / "test_drawdown_kill_rule.png")
@@ -164,6 +178,10 @@ def write_summary():
         f"Deflated Sharpe Ratio of the selected config ({dsr['n_trials']} configurations): **{dsr['DSR']:.3f}** "
         f"(monthly SR {dsr['sr_monthly']:.3f}, expected max SR from luck {dsr['sr0_expected_max']:.3f}).",
         "",
+        "DSR if the same spread of Sharpe ratios had come from more trials:",
+        "",
+        pd.read_csv(R / "deflated_sharpe_sensitivity.csv").to_markdown(index=False, floatfmt=".4f"),
+        "",
         pd.read_csv(R / "cost_sensitivity.csv").to_markdown(index=False, floatfmt=".3f"),
         "",
         "Breakeven cost: " + "; ".join(
@@ -179,7 +197,11 @@ def write_summary():
         f"- Continue to end: return {_pct(risk['continue_to_end']['ann_return'])}/yr, max DD {_pct(risk['continue_to_end']['max_dd'])}; "
         f"stop by rule: {_pct(risk['stop_by_rule']['ann_return'])}/yr, max DD {_pct(risk['stop_by_rule']['max_dd'])}.",
         "",
+        pd.read_csv(R / "risk_train_vs_test.csv").to_markdown(index=False, floatfmt=".4f"),
+        "",
         pd.read_csv(R / "annual_limit_breaches.csv").to_markdown(index=False, floatfmt=".3f"),
+        "",
+        f"Note: {pd.Timestamp(C.TEST_END).year} is a partial year (data to {C.TEST_END}).",
         "",
         pd.read_csv(R / "stress_windows.csv").to_markdown(index=False, floatfmt=".3f"),
         "",
@@ -188,6 +210,10 @@ def write_summary():
         pd.read_csv(R / "risk_contribution.csv").to_markdown(index=False, floatfmt=".3f"),
         "",
         pd.read_csv(R / "tracking_error.csv").to_markdown(index=False, floatfmt=".3f"),
+        "",
+        "## Where the result came from (selected config, contribution = sum of weight x asset return)",
+        "",
+        pd.read_csv(R / "attribution.csv").to_markdown(index=False, floatfmt=".3f"),
         "",
         "## Appendix: self-written methods vs library",
         "",

@@ -4,22 +4,22 @@ Data: Yahoo Finance (https://finance.yahoo.com) via yfinance, downloaded 2026-12
 Train 2010-01-31 to 2019-12-31; test 2020-01-31 to 2026-11-30; costs 10 bps x turnover.
 
 **Selected on train:** min_variance_36m (train Sharpe 1.55, rule: highest train Sharpe ratio after costs).
-**Test Sharpe:** 0.16 vs baselines equal_weight 0.29, 60/40 SPY/AGG 0.55, Thai benchmark (TDEX.BK) 0.15.
+**Test Sharpe:** 0.16 vs baselines equal_weight 0.29, 60/40 SPY/AGG 0.55, Thai benchmark (TDEX.BK in USD) 0.08.
 **Pass rule (test Sharpe after costs > Sharpe of every baseline in the test period): FAIL**
 
 ## All configurations and baselines (after costs)
 
-| config                   |   sharpe_train |   sharpe_test |   ann_return_test |   max_dd_test |   turnover_per_year_test |
-|:-------------------------|---------------:|--------------:|------------------:|--------------:|-------------------------:|
-| min_variance_36m         |          1.551 |         0.163 |             0.040 |        -0.229 |                    0.767 |
-| min_variance_60m         |          1.467 |         0.151 |             0.038 |        -0.209 |                    0.489 |
-| risk_parity_36m          |          1.134 |         0.215 |             0.046 |        -0.220 |                    0.366 |
-| risk_parity_60m          |          1.117 |         0.205 |             0.045 |        -0.217 |                    0.311 |
-| max_sharpe_36m           |          1.168 |         0.533 |             0.086 |        -0.209 |                    1.522 |
-| max_sharpe_60m           |          1.114 |         0.565 |             0.086 |        -0.202 |                    1.127 |
-| equal_weight             |          0.907 |         0.293 |             0.057 |        -0.231 |                    0.273 |
-| 60/40 SPY/AGG            |          1.228 |         0.555 |             0.089 |        -0.201 |                    0.194 |
-| Thai benchmark (TDEX.BK) |          0.669 |         0.153 |             0.041 |        -0.256 |                    0.000 |
+| config                          |   sharpe_train |   sharpe_test |   ann_return_test |   max_dd_test |   turnover_per_year_test |
+|:--------------------------------|---------------:|--------------:|------------------:|--------------:|-------------------------:|
+| min_variance_36m                |          1.551 |         0.163 |             0.040 |        -0.229 |                    0.767 |
+| min_variance_60m                |          1.467 |         0.151 |             0.038 |        -0.209 |                    0.489 |
+| risk_parity_36m                 |          1.134 |         0.215 |             0.046 |        -0.220 |                    0.366 |
+| risk_parity_60m                 |          1.117 |         0.205 |             0.045 |        -0.217 |                    0.311 |
+| max_sharpe_36m                  |          1.168 |         0.533 |             0.086 |        -0.209 |                    1.522 |
+| max_sharpe_60m                  |          1.114 |         0.565 |             0.086 |        -0.202 |                    1.127 |
+| equal_weight                    |          0.907 |         0.293 |             0.057 |        -0.231 |                    0.273 |
+| 60/40 SPY/AGG                   |          1.228 |         0.555 |             0.089 |        -0.201 |                    0.194 |
+| Thai benchmark (TDEX.BK in USD) |          0.603 |         0.085 |             0.023 |        -0.315 |                    0.000 |
 
 ## Validation
 
@@ -40,16 +40,26 @@ Train 2010-01-31 to 2019-12-31; test 2020-01-31 to 2026-11-30; costs 10 bps x tu
 
 Deflated Sharpe Ratio of the selected config (6 configurations): **1.000** (monthly SR 0.448, expected max SR from luck 0.074).
 
-| period   | portfolio                |   sharpe_0bps |   sharpe_10bps |   sharpe_20bps |
-|:---------|:-------------------------|--------------:|---------------:|---------------:|
-| train    | min_variance_36m         |         1.563 |          1.551 |          1.538 |
-| train    | equal_weight             |         0.912 |          0.907 |          0.901 |
-| train    | 60/40 SPY/AGG            |         1.232 |          1.228 |          1.223 |
-| train    | Thai benchmark (TDEX.BK) |         0.669 |          0.669 |          0.669 |
-| test     | min_variance_36m         |         0.172 |          0.163 |          0.154 |
-| test     | equal_weight             |         0.295 |          0.293 |          0.290 |
-| test     | 60/40 SPY/AGG            |         0.556 |          0.555 |          0.553 |
-| test     | Thai benchmark (TDEX.BK) |         0.153 |          0.153 |          0.153 |
+DSR if the same spread of Sharpe ratios had come from more trials:
+
+|   n_trials |   sr0_expected_max_monthly |    DSR |
+|-----------:|---------------------------:|-------:|
+|     6.0000 |                     0.0738 | 0.9999 |
+|    10.0000 |                     0.0894 | 0.9998 |
+|    20.0000 |                     0.1080 | 0.9997 |
+|    50.0000 |                     0.1293 | 0.9993 |
+|   100.0000 |                     0.1437 | 0.9989 |
+
+| period   | portfolio                       |   sharpe_0bps |   sharpe_10bps |   sharpe_20bps |
+|:---------|:--------------------------------|--------------:|---------------:|---------------:|
+| train    | min_variance_36m                |         1.563 |          1.551 |          1.538 |
+| train    | equal_weight                    |         0.912 |          0.907 |          0.901 |
+| train    | 60/40 SPY/AGG                   |         1.232 |          1.228 |          1.223 |
+| train    | Thai benchmark (TDEX.BK in USD) |         0.603 |          0.603 |          0.603 |
+| test     | min_variance_36m                |         0.172 |          0.163 |          0.154 |
+| test     | equal_weight                    |         0.295 |          0.293 |          0.290 |
+| test     | 60/40 SPY/AGG                   |         0.556 |          0.555 |          0.553 |
+| test     | Thai benchmark (TDEX.BK in USD) |         0.085 |          0.085 |          0.085 |
 
 Breakeven cost: train: 375.5 bps; test: strategy loses to the best baseline even at zero cost
 
@@ -60,17 +70,28 @@ Breakeven cost: train: 375.5 bps; test: strategy loses to the best baseline even
 - Test max drawdown -22.9% at 2022-10-31; kill rule triggered: 2022-03-31.
 - Continue to end: return 4.0%/yr, max DD -22.9%; stop by rule: 2.9%/yr, max DD -8.9%.
 
-| portfolio                |   train_years_breaching_25pct |   test_years_breaching_25pct |   worst_year_train |   worst_year_test |
-|:-------------------------|------------------------------:|-----------------------------:|-------------------:|------------------:|
-| min_variance_36m         |                             0 |                            0 |             -0.023 |            -0.172 |
-| equal_weight             |                             0 |                            0 |             -0.055 |            -0.180 |
-| 60/40 SPY/AGG            |                             0 |                            0 |             -0.023 |            -0.159 |
-| Thai benchmark (TDEX.BK) |                             0 |                            0 |             -0.169 |            -0.110 |
+| measure                                    |   train |   test_realised | test_outcome                                                      |
+|:-------------------------------------------|--------:|----------------:|:------------------------------------------------------------------|
+| monthly VaR 95% (loss)                     |  0.0186 |          0.0420 | 14 of 83 months lost more than the train VaR (expected about 5%)  |
+| monthly ES 95% (loss) = monthly loss limit |  0.0227 |          0.0503 | 12 months breached the limit                                      |
+| max drawdown                               |  0.0500 |          0.2287 | deepest at 2022-10-31; kill level 0.0750 first crossed 2022-03-31 |
+| worst calendar-year return                 | -0.0226 |         -0.1716 | worst test year 2022; fund limit -25%                             |
 
-| window                         |   min_variance_36m |   equal_weight |   60/40 SPY/AGG |   Thai benchmark (TDEX.BK) |    SPY |    EFA |    EEM |    IEF |    TLT |    LQD |    GLD |    VNQ |
-|:-------------------------------|-------------------:|---------------:|----------------:|---------------------------:|-------:|-------:|-------:|-------:|-------:|-------:|-------:|-------:|
-| 2022 rate hikes (Jan-Oct 2022) |             -0.219 |         -0.226 |          -0.166 |                      0.053 | -0.177 | -0.230 | -0.294 | -0.169 | -0.341 | -0.218 | -0.111 | -0.268 |
-| COVID crash (Feb-Mar 2020)     |             -0.043 |         -0.092 |          -0.115 |                     -0.221 | -0.194 | -0.208 | -0.190 |  0.068 |  0.134 | -0.053 | -0.009 | -0.251 |
+| portfolio                       |   train_years_breaching_25pct |   test_years_breaching_25pct |   worst_year_train |   worst_year_test |
+|:--------------------------------|------------------------------:|-----------------------------:|-------------------:|------------------:|
+| min_variance_36m                |                             0 |                            0 |             -0.023 |            -0.172 |
+| equal_weight                    |                             0 |                            0 |             -0.055 |            -0.180 |
+| 60/40 SPY/AGG                   |                             0 |                            0 |             -0.023 |            -0.159 |
+| Thai benchmark (TDEX.BK in USD) |                             0 |                            0 |             -0.241 |            -0.108 |
+
+Note: 2026 is a partial year (data to 2026-11-30).
+
+| window                         | metric                 |   min_variance_36m |   equal_weight |   60/40 SPY/AGG |   Thai benchmark (TDEX.BK in USD) |    SPY |    EFA |    EEM |    IEF |    TLT |    LQD |    GLD |    VNQ |
+|:-------------------------------|:-----------------------|-------------------:|---------------:|----------------:|----------------------------------:|-------:|-------:|-------:|-------:|-------:|-------:|-------:|-------:|
+| 2022 rate hikes (Jan-Oct 2022) | total_return           |             -0.219 |         -0.226 |          -0.166 |                            -0.073 | -0.177 | -0.230 | -0.294 | -0.169 | -0.341 | -0.218 | -0.111 | -0.268 |
+| 2022 rate hikes (Jan-Oct 2022) | max_drawdown_in_window |             -0.219 |         -0.231 |          -0.201 |                            -0.162 | -0.239 | -0.272 | -0.294 | -0.169 | -0.341 | -0.218 | -0.159 | -0.293 |
+| COVID crash (Feb-Mar 2020)     | total_return           |             -0.043 |         -0.092 |          -0.115 |                            -0.258 | -0.194 | -0.208 | -0.190 |  0.068 |  0.134 | -0.053 | -0.009 | -0.251 |
+| COVID crash (Feb-Mar 2020)     | max_drawdown_in_window |             -0.043 |         -0.092 |          -0.115 |                            -0.258 | -0.194 | -0.208 | -0.190 |  0.000 |  0.000 | -0.063 | -0.009 | -0.251 |
 
 ## Theme A extras
 
@@ -93,19 +114,64 @@ Breakeven cost: train: 375.5 bps; test: strategy loses to the best baseline even
 | deepest drawdown | 2022-09-30           | 2022-10-31   | GLD     |    0.223 |               0.282 |             0.059 |
 | deepest drawdown | 2022-09-30           | 2022-10-31   | VNQ     |    0.000 |               0.000 |             0.000 |
 
-| period   | baseline                 |   baseline_sharpe | is_best_baseline   |   tracking_error_ann |
-|:---------|:-------------------------|------------------:|:-------------------|---------------------:|
-| train    | equal_weight             |             0.907 | False              |                0.045 |
-| train    | 60/40 SPY/AGG            |             1.228 | True               |                0.061 |
-| train    | Thai benchmark (TDEX.BK) |             0.669 | False              |                0.136 |
-| test     | equal_weight             |             0.293 | False              |                0.050 |
-| test     | 60/40 SPY/AGG            |             0.555 | True               |                0.079 |
-| test     | Thai benchmark (TDEX.BK) |             0.153 | False              |                0.182 |
+| period   | baseline                        |   baseline_sharpe | is_best_baseline   |   tracking_error_ann |
+|:---------|:--------------------------------|------------------:|:-------------------|---------------------:|
+| train    | equal_weight                    |             0.907 | False              |                0.045 |
+| train    | 60/40 SPY/AGG                   |             1.228 | True               |                0.061 |
+| train    | Thai benchmark (TDEX.BK in USD) |             0.603 | False              |                0.176 |
+| test     | equal_weight                    |             0.293 | False              |                0.050 |
+| test     | 60/40 SPY/AGG                   |             0.555 | True               |                0.079 |
+| test     | Thai benchmark (TDEX.BK in USD) |             0.085 | False              |                0.206 |
+
+## Where the result came from (selected config, contribution = sum of weight x asset return)
+
+| period                                 | asset                       |   avg_weight |   asset_return_total |   contribution_sum |
+|:---------------------------------------|:----------------------------|-------------:|---------------------:|-------------------:|
+| train                                  | SPY                         |        0.244 |                2.528 |              0.330 |
+| train                                  | EFA                         |        0.003 |                0.696 |              0.004 |
+| train                                  | EEM                         |        0.000 |                0.332 |              0.000 |
+| train                                  | IEF                         |        0.350 |                0.540 |              0.157 |
+| train                                  | TLT                         |        0.042 |                1.009 |              0.028 |
+| train                                  | LQD                         |        0.327 |                0.778 |              0.200 |
+| train                                  | GLD                         |        0.033 |                0.332 |              0.059 |
+| train                                  | VNQ                         |        0.000 |                2.093 |              0.000 |
+| train                                  | TOTAL (gross, before costs) |        1.000 |              nan     |              0.778 |
+| train                                  | avg risk-free per year      |      nan     |              nan     |              0.005 |
+| test                                   | SPY                         |        0.048 |                1.504 |              0.039 |
+| test                                   | EFA                         |        0.048 |                0.757 |              0.020 |
+| test                                   | EEM                         |        0.013 |                0.529 |             -0.023 |
+| test                                   | IEF                         |        0.350 |               -0.011 |              0.002 |
+| test                                   | TLT                         |        0.034 |               -0.258 |             -0.028 |
+| test                                   | LQD                         |        0.332 |                0.044 |              0.020 |
+| test                                   | GLD                         |        0.175 |                1.324 |              0.270 |
+| test                                   | VNQ                         |        0.000 |                0.323 |              0.000 |
+| test                                   | TOTAL (gross, before costs) |        1.000 |              nan     |              0.301 |
+| test                                   | avg risk-free per year      |      nan     |              nan     |              0.028 |
+| stress: 2022 rate hikes (Jan-Oct 2022) | SPY                         |        0.000 |               -0.177 |              0.000 |
+| stress: 2022 rate hikes (Jan-Oct 2022) | EFA                         |        0.055 |               -0.230 |             -0.017 |
+| stress: 2022 rate hikes (Jan-Oct 2022) | EEM                         |        0.085 |               -0.294 |             -0.030 |
+| stress: 2022 rate hikes (Jan-Oct 2022) | IEF                         |        0.350 |               -0.169 |             -0.063 |
+| stress: 2022 rate hikes (Jan-Oct 2022) | TLT                         |        0.058 |               -0.341 |             -0.025 |
+| stress: 2022 rate hikes (Jan-Oct 2022) | LQD                         |        0.350 |               -0.218 |             -0.083 |
+| stress: 2022 rate hikes (Jan-Oct 2022) | GLD                         |        0.101 |               -0.111 |             -0.022 |
+| stress: 2022 rate hikes (Jan-Oct 2022) | VNQ                         |        0.000 |               -0.268 |              0.000 |
+| stress: 2022 rate hikes (Jan-Oct 2022) | TOTAL (gross, before costs) |        1.000 |              nan     |             -0.240 |
+| stress: 2022 rate hikes (Jan-Oct 2022) | avg risk-free per year      |      nan     |              nan     |              0.013 |
+| stress: COVID crash (Feb-Mar 2020)     | SPY                         |        0.099 |               -0.194 |             -0.020 |
+| stress: COVID crash (Feb-Mar 2020)     | EFA                         |        0.132 |               -0.208 |             -0.028 |
+| stress: COVID crash (Feb-Mar 2020)     | EEM                         |        0.000 |               -0.190 |              0.000 |
+| stress: COVID crash (Feb-Mar 2020)     | IEF                         |        0.350 |                0.068 |              0.023 |
+| stress: COVID crash (Feb-Mar 2020)     | TLT                         |        0.005 |                0.134 |              0.001 |
+| stress: COVID crash (Feb-Mar 2020)     | LQD                         |        0.350 |               -0.053 |             -0.018 |
+| stress: COVID crash (Feb-Mar 2020)     | GLD                         |        0.064 |               -0.009 |             -0.001 |
+| stress: COVID crash (Feb-Mar 2020)     | VNQ                         |        0.000 |               -0.251 |              0.000 |
+| stress: COVID crash (Feb-Mar 2020)     | TOTAL (gross, before costs) |        1.000 |              nan     |             -0.043 |
+| stress: COVID crash (Feb-Mar 2020)     | avg risk-free per year      |      nan     |              nan     |              0.014 |
 
 ## Appendix: self-written methods vs library
 
 | self_written                                                    | library                          |   max_abs_diff | compared_on          |   rebalance_dates_x_windows |
 |:----------------------------------------------------------------|:---------------------------------|---------------:|:---------------------|----------------------------:|
 | Sample covariance (src/methods.py: sample_cov)                  | numpy.cov                        |       1.73e-18 | every matrix element |                         406 |
-| Minimum variance, cap 35% (projected gradient, min_variance_pg) | scipy.optimize.minimize SLSQP    |       2.32e-07 | weights              |                         406 |
-| Risk parity (coordinate descent, risk_parity_ccd)               | scipy.optimize.minimize L-BFGS-B |       8.40e-09 | weights              |                         406 |
+| Minimum variance, cap 35% (projected gradient, min_variance_pg) | scipy.optimize.minimize SLSQP    |       1.84e-07 | weights              |                         406 |
+| Risk parity (coordinate descent, risk_parity_ccd)               | scipy.optimize.minimize L-BFGS-B |       8.51e-09 | weights              |                         406 |

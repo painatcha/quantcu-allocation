@@ -29,11 +29,11 @@ TICKERS = list(ASSETS)
 
 # baselines
 BASELINE_6040 = {"SPY": 0.60, "AGG": 0.40}   # classic 60/40, AGG = US aggregate bonds
-THAI_BENCHMARK = "TDEX.BK"   # ThaiDEX SET50 ETF: investable Thai benchmark on Yahoo
-THAI_FALLBACK = "^SET.BK"    # SET price index (NOT total return) if TDEX unavailable
-RISK_FREE = "^IRX"           # 13-week US T-bill yield, % per year
+THAI_BENCHMARK = "TDEX.BK"   # ThaiDEX SET50 ETF: investable Thai benchmark on Yahoo (SET TRI is not on Yahoo)
+FX_THB = "THB=X"             # THB per 1 USD; converts TDEX.BK to USD so every portfolio is in the same currency
+RISK_FREE = "^IRX"           # 13-week US T-bill rate (discount basis), % per year; monthly rf ~ rate / 12
 
-EXTRA_TICKERS = ["AGG", THAI_BENCHMARK, THAI_FALLBACK, RISK_FREE]
+EXTRA_TICKERS = ["AGG", THAI_BENCHMARK, FX_THB, RISK_FREE]
 
 DOWNLOAD_START = "2004-01-01"
 

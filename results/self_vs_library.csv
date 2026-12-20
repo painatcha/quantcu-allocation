@@ -1,4 +1,4 @@
 self_written,library,max_abs_diff,compared_on,rebalance_dates_x_windows
 Sample covariance (src/methods.py: sample_cov),numpy.cov,1.73472e-18,every matrix element,406
-"Minimum variance, cap 35% (projected gradient, min_variance_pg)",scipy.optimize.minimize SLSQP,2.31547e-07,weights,406
-"Risk parity (coordinate descent, risk_parity_ccd)",scipy.optimize.minimize L-BFGS-B,8.39784e-09,weights,406
+"Minimum variance, cap 35% (projected gradient, min_variance_pg)",scipy.optimize.minimize SLSQP,1.83658e-07,weights,406
+"Risk parity (coordinate descent, risk_parity_ccd)",scipy.optimize.minimize L-BFGS-B,8.51002e-09,weights,406

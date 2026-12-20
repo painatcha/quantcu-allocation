@@ -43,6 +43,7 @@ def main():
     P.check_costs(rf, sel, full, base)
     P.check_risk(rets, rf, sel, full, base)
     P.check_theme_a(rets, rf, sel, full, base)
+    P.check_attribution(rets, rf, sel, full)
     # 4) FIGURES + SUMMARY
     report.make_all()
 
