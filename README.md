@@ -76,6 +76,8 @@ python run_all.py --refresh  # re-download everything from Yahoo Finance (number
 5. **ข้อมูลอ้างอิงไฟล์วันที่ 20 ธ.ค. 2026:** `data/prices_daily.csv` ดาวน์โหลด 2026-12-20 (ดู `data/download_log.json`) ถ้ารัน `--refresh` ตัวเลขอาจขยับเพราะ Yahoo แก้ข้อมูลย้อนหลัง ให้รายงานตามไฟล์ที่ commit ไว้
 6. ^SET.BK ยังอยู่ในไฟล์ข้อมูลแต่ไม่ได้ใช้ (Yahoo มีแค่วันเดียว)
 
-## หมายเหตุเรื่องการใช้ AI
+## แหล่งข้อมูลและเครื่องมือ
 
-โค้ดใน repository นี้สร้างโดยใช้ Claude (AI) ช่วยเขียน ตามที่ผู้จัดอนุญาต
+* ราคา ETF, ^IRX, TDEX.BK, THB=X: Yahoo Finance (https://finance.yahoo.com) ผ่านแพ็กเกจ yfinance 1.9.0 ดาวน์โหลด 20 ธ.ค. 2026 (ดู `data/download_log.json`)
+* Library: numpy, pandas, scipy, matplotlib (เวอร์ชันใน `requirements.txt`)
+* ฟอนต์กราฟ: Sarabun (SIL Open Font License, `assets/fonts/OFL.txt`)
