@@ -1,0 +1,4 @@
+name,months,sharpe,ann_return,ann_vol,max_dd,turnover_per_year,worst_year
+equal_weight,120,0.906617,0.0731403,0.0752197,-0.0762972,0.382105,-0.0547445
+60/40 SPY/AGG,120,1.22752,0.096308,0.0728906,-0.082129,0.273434,-0.0234642
+Thai benchmark (TDEX.BK),120,0.668582,0.097651,0.14804,-0.219503,0,-0.168852

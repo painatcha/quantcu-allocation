@@ -1,0 +1,210 @@
+"""Figures (static PNG for the PDF report) and an auto-generated results/summary.md."""
+from __future__ import annotations
+
+import json
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import pandas as pd
+
+from . import config as C
+from . import metrics as X
+
+R, F = C.RESULTS_DIR, C.FIG_DIR
+# validated categorical palette, fixed order (one colour per asset, never cycled)
+PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
+
+plt.rcParams.update({
+    "figure.dpi": 150, "savefig.dpi": 200, "font.size": 9,
+    "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
+    "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
+    "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False,
+})
+
+
+def _vline(ax, date, text):
+    ax.axvline(pd.Timestamp(date), color=INK2, lw=1, ls="--")
+    ax.annotate(text, (pd.Timestamp(date), 1), xycoords=("data", "axes fraction"),
+                xytext=(3, -10), textcoords="offset points", color=INK2, fontsize=8)
+
+
+def fig_weights(sel):
+    w = pd.read_csv(R / "selected_weights.csv", index_col=0, parse_dates=True)
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    ax.stackplot(w.index, w.T.values, labels=w.columns, colors=PALETTE[: w.shape[1]],
+                 edgecolor="white", linewidth=0.4)
+    ax.set_ylim(0, 1)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    _vline(ax, C.TEST_START, "start of test")
+    ax.set_title(f"Weights over time: {sel['selected_config']} (selected on train)", loc="left", color=INK)
+    ax.legend(ncol=8, loc="upper center", bbox_to_anchor=(0.5, -0.08), fontsize=8)
+    fig.tight_layout()
+    fig.savefig(F / "weights_over_time.png")
+    plt.close(fig)
+
+
+def fig_wealth(sel, risk):
+    nets = pd.read_csv(R / "monthly_net_returns.csv", index_col=0, parse_dates=True)
+    keep = [sel["selected_config"]] + [c for c in nets.columns if c.startswith(("equal_weight", "60/40", "Thai"))]
+    wealth = (1 + nets[keep].fillna(0)).cumprod()
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    colors = [PALETTE[0], PALETTE[1], PALETTE[2], PALETTE[3]]
+    for c, col in zip(keep, colors):
+        ax.plot(wealth.index, wealth[c], color=col, lw=2 if c == sel["selected_config"] else 1.4, label=c)
+        ax.annotate(f"{wealth[c].iloc[-1]:.2f}", (wealth.index[-1], wealth[c].iloc[-1]),
+                    xytext=(4, 0), textcoords="offset points", va="center", fontsize=8, color=INK)
+    _vline(ax, C.TEST_START, "start of test")
+    if risk["kill_rule_triggered"]:
+        k = pd.Timestamp(risk["kill_rule_triggered"])
+        ax.plot([k], [wealth.loc[k, sel["selected_config"]]], "o", ms=8, color=INK, mfc="white")
+        ax.annotate("kill rule", (k, wealth.loc[k, sel["selected_config"]]), xytext=(8, 8),
+                    textcoords="offset points", fontsize=8, color=INK)
+    ax.set_title(f"Growth of 1 after {C.COST_BPS:g} bps costs (start Dec {pd.Timestamp(C.TRAIN_START).year - 1})",
+                 loc="left", color=INK)
+    ax.legend(loc="upper left", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(F / "wealth_train_test.png")
+    plt.close(fig)
+
+
+def fig_annual():
+    y = pd.read_csv(R / "calendar_year_returns.csv", index_col=0)
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    n = y.shape[1]
+    wbar = 0.8 / n
+    for i, c in enumerate(y.columns):
+        ax.bar(y.index + (i - (n - 1) / 2) * wbar, y[c], width=wbar * 0.9, color=PALETTE[i], label=c)
+    ax.axhline(C.ANNUAL_LOSS_LIMIT, color=PALETTE[7], lw=1.5, ls="--")
+    ax.annotate("fund limit: -25% per calendar year", (y.index.min() - 0.5, C.ANNUAL_LOSS_LIMIT),
+                xytext=(0, 4), textcoords="offset points", fontsize=8, color=INK)
+    ax.axvline(pd.Timestamp(C.TEST_START).year - 0.5, color=INK2, lw=1, ls=":")
+    ax.axhline(0, color=INK2, lw=0.8)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    ax.set_xticks(y.index)
+    ax.tick_params(axis="x", labelsize=7)
+    ax.set_title("Calendar-year returns after costs vs the 25% loss limit (dotted line = start of test)", loc="left", color=INK)
+    ax.legend(ncol=4, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.1))
+    fig.tight_layout()
+    fig.savefig(F / "annual_returns_vs_limit.png")
+    plt.close(fig)
+
+
+def fig_rc():
+    rc = pd.read_csv(R / "risk_contribution.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(8, 3.2), sharey=True)
+    for ax, (when, g) in zip(axes, rc.groupby("when", sort=False)):
+        x = range(len(g))
+        ax.bar([i - 0.2 for i in x], g["weight"], width=0.38, color=PALETTE[0], label="weight")
+        ax.bar([i + 0.2 for i in x], g["risk_contribution"], width=0.38, color=PALETTE[1], label="risk contribution")
+        ax.set_xticks(list(x))
+        ax.set_xticklabels(g["asset"], fontsize=8)
+        ax.set_title(f"{when}: month held {g['month_held'].iloc[0]}", loc="left", fontsize=9, color=INK)
+        ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    axes[0].legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(F / "risk_contribution.png")
+    plt.close(fig)
+
+
+def fig_drawdown(sel, risk):
+    k = pd.read_csv(R / "kill_rule_paths.csv", index_col=0, parse_dates=True)
+    fig, ax = plt.subplots(figsize=(8, 3))
+    ax.plot(k.index, X.drawdown(k["continue"]), color=PALETTE[0], lw=2, label="continue to end")
+    ax.plot(k.index, X.drawdown(k["stop_by_kill_rule"]), color=PALETTE[1], lw=1.5, label="stop by kill rule")
+    ax.axhline(-risk["train_limits"]["kill_drawdown"], color=PALETTE[7], ls="--", lw=1.2)
+    ax.annotate("kill level (1.5 x train max drawdown)", (k.index[0], -risk["train_limits"]["kill_drawdown"]),
+                xytext=(0, -11), textcoords="offset points", fontsize=8, color=INK)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    ax.set_title(f"Test-period drawdown of {sel['selected_config']}", loc="left", color=INK)
+    ax.legend(fontsize=8, loc="lower left")
+    fig.tight_layout()
+    fig.savefig(F / "test_drawdown_kill_rule.png")
+    plt.close(fig)
+
+
+def _pct(x):
+    return "n/a" if x is None or pd.isna(x) else f"{x * 100:.1f}%"
+
+
+def write_summary():
+    sel = json.loads((R / "selection.json").read_text())
+    risk = json.loads((R / "risk_test.json").read_text())
+    dsr = json.loads((R / "deflated_sharpe.json").read_text())
+    be = json.loads((R / "breakeven_cost.json").read_text())
+    log = json.loads((C.DATA_DIR / "download_log.json").read_text()) if (C.DATA_DIR / "download_log.json").exists() else {}
+    tab = pd.read_csv(R / "results_all_configs.csv")
+    piv = tab.pivot_table(index="config", columns="period", values=["sharpe", "ann_return", "max_dd", "turnover_per_year"], sort=False)
+    piv.columns = [f"{a}_{b}" for a, b in piv.columns]
+    piv = piv[["sharpe_train", "sharpe_test", "ann_return_test", "max_dd_test", "turnover_per_year_test"]]
+    test_tab = tab[tab.period == "test"].set_index("config")
+    sel_sr = test_tab.loc[sel["selected_config"], "sharpe"]
+    base_sr = test_tab[test_tab.baseline]["sharpe"]
+    passed = bool((sel_sr > base_sr).all())
+
+    lines = [
+        "# Results summary (auto-generated by run_all.py; do not edit by hand)",
+        "",
+        f"Data: {log.get('source', '?')}, downloaded {log.get('downloaded_at_utc', '?')}, {log.get('adjusted', '')}",
+        f"Train {C.TRAIN_START} to {C.TRAIN_END}; test {C.TEST_START} to {C.TEST_END}; costs {C.COST_BPS:g} bps x turnover.",
+        "",
+        f"**Selected on train:** {sel['selected_config']} (train Sharpe {sel['train_sharpe']:.2f}, rule: {sel['rule']}).",
+        f"**Test Sharpe:** {sel_sr:.2f} vs baselines " + ", ".join(f"{k} {v:.2f}" for k, v in base_sr.items()) + ".",
+        f"**Pass rule ({sel['pass_rule']}): {'PASS' if passed else 'FAIL'}**",
+        "",
+        "## All configurations and baselines (after costs)",
+        "",
+        piv.to_markdown(floatfmt=".3f"),
+        "",
+        "## Validation",
+        "",
+        pd.read_csv(R / "lookahead_test.csv").to_markdown(index=False, floatfmt=".3f"),
+        "",
+        f"Deflated Sharpe Ratio of the selected config ({dsr['n_trials']} configurations): **{dsr['DSR']:.3f}** "
+        f"(monthly SR {dsr['sr_monthly']:.3f}, expected max SR from luck {dsr['sr0_expected_max']:.3f}).",
+        "",
+        pd.read_csv(R / "cost_sensitivity.csv").to_markdown(index=False, floatfmt=".3f"),
+        "",
+        "Breakeven cost: " + "; ".join(
+            f"{p}: " + (f"{v['breakeven_bps']:.1f} bps" if v["breakeven_bps"] is not None else v["note"]) for p, v in be.items()),
+        "",
+        "## Risk limits (from train) and what happened in test",
+        "",
+        f"- Train monthly VaR95 {_pct(risk['train_limits']['monthly_VaR95'])}, ES95 {_pct(risk['train_limits']['monthly_ES95'])}, "
+        f"max drawdown {_pct(risk['train_limits']['train_max_drawdown'])}; kill level {_pct(risk['train_limits']['kill_drawdown'])}.",
+        f"- Test: {risk['test_months_loss_beyond_VaR95']} of {risk['test_months']} months lost more than VaR95 (expected about 5%); "
+        f"{risk['test_months_loss_beyond_ES95_limit']} months breached the ES95 limit.",
+        f"- Test max drawdown {_pct(risk['test_max_drawdown'])} at {risk['test_max_drawdown_date']}; kill rule triggered: {risk['kill_rule_triggered']}.",
+        f"- Continue to end: return {_pct(risk['continue_to_end']['ann_return'])}/yr, max DD {_pct(risk['continue_to_end']['max_dd'])}; "
+        f"stop by rule: {_pct(risk['stop_by_rule']['ann_return'])}/yr, max DD {_pct(risk['stop_by_rule']['max_dd'])}.",
+        "",
+        pd.read_csv(R / "annual_limit_breaches.csv").to_markdown(index=False, floatfmt=".3f"),
+        "",
+        pd.read_csv(R / "stress_windows.csv").to_markdown(index=False, floatfmt=".3f"),
+        "",
+        "## Theme A extras",
+        "",
+        pd.read_csv(R / "risk_contribution.csv").to_markdown(index=False, floatfmt=".3f"),
+        "",
+        pd.read_csv(R / "tracking_error.csv").to_markdown(index=False, floatfmt=".3f"),
+        "",
+        "## Appendix: self-written methods vs library",
+        "",
+        pd.read_csv(R / "self_vs_library.csv").to_markdown(index=False, floatfmt=".2e"),
+        "",
+    ]
+    (R / "summary.md").write_text("\n".join(lines))
+
+
+def make_all():
+    F.mkdir(exist_ok=True)
+    sel = json.loads((R / "selection.json").read_text())
+    risk = json.loads((R / "risk_test.json").read_text())
+    fig_weights(sel)
+    fig_wealth(sel, risk)
+    fig_annual()
+    fig_rc()
+    fig_drawdown(sel, risk)
+    write_summary()
+    print(f"[report] figures in {F.name}/, summary in {R.name}/summary.md")

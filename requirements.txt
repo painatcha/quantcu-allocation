@@ -1,0 +1,8 @@
+# tested with Python 3.13 (3.11+ should work); exact versions used to produce results/
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+matplotlib==3.11.2
+yfinance==1.9.0
+tabulate==0.10.0
+pytest==9.1.1

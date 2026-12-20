@@ -1,0 +1,7 @@
+period,baseline,baseline_sharpe,is_best_baseline,tracking_error_ann
+train,equal_weight,0.906617,False,0.0453991
+train,60/40 SPY/AGG,1.22752,True,0.0611994
+train,Thai benchmark (TDEX.BK),0.668582,False,0.135726
+test,equal_weight,0.292644,False,0.0499052
+test,60/40 SPY/AGG,0.554798,True,0.0794234
+test,Thai benchmark (TDEX.BK),0.152768,False,0.182234

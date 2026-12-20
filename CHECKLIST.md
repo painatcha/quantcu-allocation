@@ -1,0 +1,75 @@
+# CHECKLIST: ทุกเงื่อนไขในโจทย์ (PDF หน้า 1–12) → ไฟล์ที่ตอบ
+
+สถานะ: ✅ ทำแล้วในโค้ด · 📝 ต้องเขียนในรายงาน PDF (ยังไม่ได้เขียน) · ⚠️ ทำได้ไม่ครบ/ต้องตัดสินใจ
+
+## ข้อกำหนดทั่วไป (หน้า 1)
+
+| เงื่อนไข | สถานะ | ไฟล์ / หมายเหตุ |
+|---|---|---|
+| สมาชิก 5 คนต่อกลุ่ม | ⚠️ | ทำคนเดียว ควรสอบถามผู้จัดว่าส่งคนเดียวได้ไหม |
+| ภาษาโปรแกรมใดก็ได้ | ✅ | Python |
+| แหล่งข้อมูล (Yahoo Finance อยู่ในรายการที่ใช้ได้) | ✅ | `src/data.py`, `data/download_log.json` |
+| ส่ง PDF + GitHub repo ที่รันซ้ำได้ตั้งแต่ดาวน์โหลดจนได้ตัวเลข ภายใน 31 ม.ค. 2570 | ✅ repo / 📝 PDF | `run_all.py --refresh`, `README.md` |
+| นำเสนอ 10 นาที ผู้ตรวจถามโค้ดบรรทัดใดก็ได้ | 📝 | ต้องอ่านและเข้าใจทุกไฟล์ใน `src/` ก่อนนำเสนอ |
+
+## งาน 7 ข้อ (หน้า 2)
+
+| # | เงื่อนไข | สถานะ | ไฟล์ |
+|---|---|---|---|
+| 1 | คำถามที่ตอบได้ด้วยตัวเลขหนึ่งตัว | ✅ / 📝 | คำถามใน `README.md` (Sharpe ช่วง test หลังต้นทุน เทียบ baseline) |
+| 1 | thesis 3 ข้อ: ใครอยู่อีกฝั่ง, ทำไมยอมเสีย, เมื่อไหร่ใช้ไม่ได้ | 📝 | ยังไม่ได้เขียน |
+| 2 | บอกแหล่ง, วันดาวน์โหลด, ปรับเงินปันผล/แตกหุ้นหรือยัง | ✅ | `data/download_log.json` (Yahoo, 2026-12-20, auto_adjust=True) |
+| 2 | train ≥ 3 ปี, test ≥ 2 ปี, กำหนดวันแบ่งก่อนทดลอง | ✅ | `src/config.py`: train 2010–2019 (10 ปี), test ม.ค. 2020–พ.ย. 2026 (6 ปี 11 เดือน) |
+| 2 | ห้ามย้ายวันแบ่งหลังรัน test | ✅ | วันแบ่งไม่เคยเปลี่ยน; `results/test_run_log.json` บันทึกทุกครั้งที่รัน test |
+| 2 | ช่วงวิกฤตอย่างน้อย 1 ช่วง รายงานแยก | ✅ | `results/stress_windows.csv` (ม.ค.–ต.ค. 2022 และ ก.พ.–มี.ค. 2020) |
+| 3 | test รันครั้งเดียวหลังเลือก configuration จาก train | ✅ ⚠️ | `results/selection.json` สร้างก่อน test. **ต้องเขียนตามจริงในรายงาน:** ระหว่างพัฒนาโค้ด ช่วง test ถูกคำนวณ 3 ครั้ง ครั้งแรกใช้ min variance ที่ยังแม่นไม่พอ (ต่างจาก scipy 1.5×10⁻³) จึงแก้ solver แล้วรันใหม่ แบบที่เลือก limit และวันแบ่งเหมือนเดิมทุกครั้ง ไม่มีการเปลี่ยนการออกแบบหลังเห็นผล test |
+| 3 | ใช้เฉพาะข้อมูลก่อนวันตัดสินใจ, ประมาณ covariance ใหม่ทุกรอบ | ✅ | `src/backtest.py` (`strategy`), `tests/test_methods.py::test_no_lookahead_in_weights` |
+| 4 | ≥ 4 configuration, 2 มิติ มิติละ ≥ 2 ค่า | ✅ | 3 วิธี × 2 window = 6 (`src/config.py`) |
+| 4 | วัดหลังหักต้นทุน เทียบ baseline | ✅ | `results/results_all_configs.csv` |
+| 4 | เลือกแบบเดียวจาก train ไปรัน test | ✅ | `results/selection.json` → `min_variance_36m` |
+| 4 | ทุกแบบที่ลองอยู่ในภาคผนวก | ✅ | `results/config_log.csv` (ไม่มีแบบอื่นที่ลองนอกจาก 6 แบบนี้) |
+| 5 | method เขียนเอง 2 ตัว + ผลต่างสูงสุดเทียบ library | ✅ (3 ตัว) | `src/methods.py`, `results/self_vs_library.csv`: covariance 1.7×10⁻¹⁸, min variance 2.3×10⁻⁷, risk parity 8.4×10⁻⁹ |
+| 6 | Look-ahead: เลื่อนข้อมูล 1 งวด รายงาน Sharpe ที่เปลี่ยน + อธิบาย | ✅ / 📝 | `results/lookahead_test.csv` (min var เปลี่ยนน้อย, max Sharpe เปลี่ยนมาก เพราะใช้ค่าเฉลี่ยผลตอบแทน) |
+| 6 | Deflated Sharpe นับทุก configuration | ✅ | `results/deflated_sharpe.json` (N = 6, DSR 0.9999) |
+| 6 | รันซ้ำที่ต้นทุน 2 เท่า | ✅ | `results/cost_sensitivity.csv` |
+| 6 | ต้นทุนจุดคุ้มทุน (หรือบอกว่าแพ้ตั้งแต่ต้นทุนศูนย์) | ✅ | `results/breakeven_cost.json`: ช่วง test แพ้ 60/40 ตั้งแต่ต้นทุน 0 |
+| 7 | MDD, VaR95, ES95 จาก train → ตั้ง limit + kill rule ก่อนรัน test | ✅ | `results/selection.json` → `risk_limits_from_train` |
+| 7 | ช่วง test: จำนวนครั้งที่ทะลุ limit, วันที่ kill rule ทำงาน, ผลช่วงวิกฤต, ผลเดินต่อ vs หยุดตามกฎ | ✅ | `results/risk_test.json`, `results/kill_rule_paths.csv`, `results/stress_windows.csv`, `figures/test_drawdown_kill_rule.png` |
+
+## ธีม A (หน้า 3)
+
+| เงื่อนไข | สถานะ | ไฟล์ |
+|---|---|---|
+| ขาดทุนวัดจากผลหลังต้นทุนรายปีปฏิทิน, เกิน 25% = เกินเพดาน | ✅ | `results/calendar_year_returns.csv`, `results/annual_limit_breaches.csv` (ปี 2026 มีถึง พ.ย. เท่านั้น) |
+| long-only, ห้าม short/กู้, น้ำหนักรวม 100% | ✅ | ทุก solver บังคับ 0 ≤ w ≤ cap, Σw = 1; `tests/` |
+| 1. สินทรัพย์ 5–20 ตัว + เหตุผล | ✅ / 📝 | 8 ETF ใน `src/config.py`; เหตุผลต้องเขียนในรายงาน |
+| 2. วิธีหาน้ำหนัก ≥ 2 วิธี | ✅ | min variance, risk parity, max Sharpe |
+| 3. รอบปรับพอร์ต + ความยาวข้อมูลประมาณค่า | ✅ | รายเดือน, 36/60 เดือน |
+| 4. คำนวณน้ำหนักใหม่ทุกรอบจากข้อมูลก่อนวันปรับ | ✅ | `src/backtest.py` |
+| 5. หักต้นทุนตาม turnover (ผลรวม \|w ใหม่ − w ก่อนปรับ\|) | ✅ | `src/backtest.py::_simulate` (ใช้น้ำหนักที่ drift แล้ว) |
+| 6. เทียบ baseline ด้วย Sharpe, MDD, turnover, ผลรายปี | ✅ | `results/results_all_configs.csv`, `results/calendar_year_returns.csv` |
+| Baseline: equal weight, 60/40 | ✅ | `src/pipeline.py::baselines` |
+| Baseline: benchmark ไทยที่ลงทุนได้จริง เช่น SET TRI | ⚠️ | Yahoo ไม่มี SET TRI จึงใช้ **TDEX.BK** (ETF SET50 ที่ซื้อได้จริง, ราคาปรับเงินปันผลโดย Yahoo, สกุลบาท) ส่วน ETF อื่นเป็น USD ไม่ได้แปลงค่าเงิน ถ้าต้องการ SET TRI จริงต้องดาวน์โหลดจาก Efin/SETSMART เอง |
+| งานเพิ่ม: เพดาน 25% เป็น limit ข้อหนึ่ง, นับปีที่เกินทั้ง train/test ทั้งพอร์ตและ baseline | ✅ | `results/annual_limit_breaches.csv` |
+| งานเพิ่ม: risk contribution ณ วันเริ่ม test และวัน drawdown ลึกสุด เทียบน้ำหนัก | ✅ | `results/risk_contribution.csv`, `figures/risk_contribution.png` |
+| งานเพิ่ม: tracking error เทียบ baseline ที่ดีที่สุด | ✅ | `results/tracking_error.csv` |
+| ข้อควรระวัง: ตั้งเพดานน้ำหนัก | ✅ | cap 35% (min variance, max Sharpe); risk parity ไม่ได้ใส่ cap |
+| ข้อควรระวัง: ทุกสินทรัพย์มีข้อมูลครบ train และ test | ✅ | `results/data_coverage.csv` (pipeline หยุดถ้าขาด) |
+| ในรายงาน: กราฟน้ำหนักตามเวลา | ✅ | `figures/weights_over_time.png` |
+| ในรายงาน: ตารางเทียบ baseline ช่วง train และ test | ✅ | `results/results_all_configs.csv`, `figures/wealth_train_test.png` |
+| ในรายงาน: ผลรายปีเทียบเพดาน | ✅ | `figures/annual_returns_vs_limit.png` |
+| ในรายงาน: ผลที่ต้นทุนสูงขึ้น | ✅ | `results/cost_sensitivity.csv` |
+| ในรายงาน: ตาราง risk contribution | ✅ | `results/risk_contribution.csv` |
+
+## รูปแบบรายงาน (หน้า 7–8) ทั้งหมด 📝 ยังไม่ได้ทำ
+
+ภาษาไทย (อังกฤษเฉพาะศัพท์เทคนิค), TH SarabunPSK/TH Sarabun New 14 pt, ระยะบรรทัด 1.0 หรือ 1.15, ไม่เกิน 20 หน้า (ไม่นับปก สารบัญ อ้างอิง ภาคผนวก),
+หัวข้อ: บทสรุป (≤ 2 ย่อหน้า), คำถามและ thesis, ข้อมูลและการแบ่ง, วิธี, ผล train/test เทียบ baseline, การตรวจผล, ความเสี่ยง, งานเพิ่มธีม, ข้อจำกัดและเงื่อนไขหยุดใช้, อ้างอิง,
+ภาคผนวก (ตาราง `self_vs_library.csv` + ทุก configuration จาก `config_log.csv`). เกณฑ์ให้คะแนนเน้นรายงานผลตามจริงแม้ผลไม่ดี
+
+## ข้อจำกัดที่ต้องเขียนในรายงาน
+
+* ETF เป็นสกุล USD แต่กองทุนในโจทย์เป็นกองทุนไทย ไม่ได้รวมความเสี่ยงค่าเงิน
+* ต้นทุน 10 bps เป็นสมมติฐาน ไม่รวมภาษีและค่าธรรมเนียมกองทุน ETF (expense ratio รวมในราคาแล้ว)
+* kill rule หลังทำงานถือ T-bill จนจบช่วง test ไม่มีกฎกลับเข้า
+* ปี 2026 มีข้อมูลถึง พ.ย. เท่านั้น
